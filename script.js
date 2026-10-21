@@ -591,33 +591,60 @@ document.getElementById('capCalcBtn').addEventListener('click', () => {
   startProcessing();
 });
 
-// -- Processing screen: animated progress through real stages --
-const procPercent = document.getElementById('procPercent');
-const procStage = document.getElementById('procStage');
-const PROC_STAGES = [
-  { upTo: 28, label: 'Uploading Tags...' },
-  { upTo: 82, label: 'Processing Tag Details...' },
-  { upTo: 100, label: 'Loading Scanned Results...' },
-];
+// -- Processing screen: a ring that fills as the scan progresses (no text), then the scanned result --
+const procArc = document.getElementById('procArc');
+const procCubeBox = document.getElementById('procCubeBox');
+const procCubeFront = document.getElementById('procCubeFront');
+const procCubeNext = document.getElementById('procCubeNext');
+const PROC_CIRC = 251.33;
+const PROC_MSGS = ['Uploading Tags...', 'Processing Tag Details...', 'Calculating MRP...', 'Loading Scanned Results...'];
 let procInterval = null;
+let procStageIdx = 0;
+let procRollTimer = null;
+
+function setProcProgress(percent) {
+  procArc.style.strokeDashoffset = String(PROC_CIRC * (1 - percent / 100));
+}
+function procStageFor(value) {
+  return value < 25 ? 0 : value < 55 ? 1 : value < 85 ? 2 : 3;
+}
+function rollProcText(index) {
+  procStageIdx = index;
+  procCubeNext.textContent = PROC_MSGS[index];
+  procCubeBox.classList.add('roll');
+  clearTimeout(procRollTimer);
+  procRollTimer = setTimeout(() => {
+    procCubeBox.style.transition = 'none';
+    procCubeFront.textContent = PROC_MSGS[index];
+    procCubeBox.classList.remove('roll');
+    void procCubeBox.offsetWidth;
+    procCubeBox.style.transition = '';
+  }, 600);
+}
 
 function startProcessing() {
   goForward(screenScanCapture, screenScanProcessing);
   let value = 0;
-  procPercent.textContent = '0%';
-  procStage.textContent = PROC_STAGES[0].label;
   clearInterval(procInterval);
+  clearTimeout(procRollTimer);
+  procArc.style.transition = 'none';
+  procCubeBox.style.transition = 'none';
+  setProcProgress(0);
+  procStageIdx = 0;
+  procCubeFront.textContent = PROC_MSGS[0];
+  procCubeBox.classList.remove('roll');
+  void procArc.getBoundingClientRect();
+  procArc.style.transition = '';
+  procCubeBox.style.transition = '';
   procInterval = setInterval(() => {
     value += Math.random() < 0.3 ? 2 : 1;
     if (value > 100) value = 100;
-    procPercent.textContent = value + '%';
-    const stage = PROC_STAGES.find((s) => value <= s.upTo) || PROC_STAGES[PROC_STAGES.length - 1];
-    procStage.textContent = stage.label;
+    setProcProgress(value);
+    const stage = procStageFor(value);
+    if (stage !== procStageIdx) rollProcText(stage);
     if (value >= 100) {
       clearInterval(procInterval);
-      setTimeout(() => {
-        openNewScan(screenScanProcessing);
-      }, 400);
+      setTimeout(() => openNewScan(screenScanProcessing), 700);
     }
   }, 45);
 }
