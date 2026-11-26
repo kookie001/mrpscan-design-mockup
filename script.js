@@ -695,7 +695,7 @@ document.getElementById('revContinueBtn').addEventListener('click', () => {
   if (!validateReviewFields()) return;
   invoiceSource = 'single';
   invoiceReturnScreen = screenScanReview;
-  goForward(screenScanReview, screenInvoiceGen);
+  openInvoiceGen(screenScanReview);
 });
 
 // -- "+ Add Other Charges" tile: reveal an amount row on click --
@@ -2209,6 +2209,7 @@ function wastagePctFromMaster(code) {
   return null;
 }
 function recomputeWastage() {
+  if (document.getElementById('wsWeightUsed').value === 'Gold + DMD') return;
   const pct = numFrom(document.getElementById('revWsPct').value);
   const useNet = document.getElementById('wsWeightUsed').value === 'Net Wt';
   const weight = numFrom(document.getElementById(useNet ? 'revNet' : 'revGross').value);
@@ -2337,7 +2338,7 @@ wishlistList.addEventListener('click', (e) => {
     updateWlActions();
     return;
   }
-  openSavedTag(id, screenWishlist);
+  openWishView(id);
 });
 document.getElementById('wlBinBtn').addEventListener('click', () => {
   const n = wlSelected.size;
@@ -2395,7 +2396,7 @@ document.getElementById('cartBackBtn').addEventListener('click', () => goBackwar
 function startCartInvoice() {
   invoiceSource = 'cart';
   invoiceReturnScreen = screenCart;
-  goForward(screenCart, screenInvoiceGen);
+  openInvoiceGen(screenCart);
 }
 document.getElementById('cartGenerateBtn').addEventListener('click', startCartInvoice);
 
@@ -2518,5 +2519,158 @@ eInvPopup.addEventListener('click', () => eInvPopup.classList.remove('show'));
 
 hcLoad();
 hcRenderAll();
+
+
+// ============================================================================
+// Invoice page tabs: GST Invoice (existing flow) | Estimated Invoice (MRP breakdown, no tax)
+// ============================================================================
+const screenWishView = document.getElementById('screenWishView');
+NAV_VISIBLE_SCREENS.push(screenWishView);
+
+function setInvoiceTab(tab) {
+  document.querySelectorAll('.inv-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('invPanelGst').hidden = tab !== 'gst';
+  document.getElementById('invPanelEst').hidden = tab !== 'est';
+  if (tab === 'est') renderEstimate();
+}
+document.querySelectorAll('.inv-tab').forEach((b) => b.addEventListener('click', () => setInvoiceTab(b.dataset.tab)));
+
+function openInvoiceGen(fromScreen) {
+  setInvoiceTab('gst');
+  goForward(fromScreen, screenInvoiceGen);
+}
+
+// Breakdown lines come from the scanned tag's actual values; rows with nothing in them are skipped.
+function breakdownFor(tag, otherCharges) {
+  const f = tag.f;
+  const rows = [{ label: 'Gold Amount', amt: numFrom(f.revGoldAmt) }];
+  if (numFrom(f.revDAmt)) rows.push({ label: 'Diamond Amount', amt: numFrom(f.revDAmt) });
+  rows.push({ label: 'Labour Amount', amt: numFrom(f.revLabAmt) });
+  if (numFrom(f.revWsAmt)) rows.push({ label: 'Wastage Amount', amt: numFrom(f.revWsAmt) });
+  if (otherCharges) rows.push({ label: 'Other Charges', amt: otherCharges });
+  return { rows, total: rows.reduce((sum, r) => sum + r.amt, 0) };
+}
+function mbCardHtml(title, b, finalLabel) {
+  return `<div class="mb-card"><div class="mb-title">${escHtml(title)}</div>` +
+    b.rows.map((r) => `<div class="mb-row"><span>${r.label}</span><b>₹${fmtINR(r.amt)}</b></div>`).join('') +
+    `<div class="mb-row mb-final"><span>${finalLabel}</span><b>₹${fmtINR(b.total)}</b></div></div>`;
+}
+function currentOtherCharges() {
+  return [...document.querySelectorAll('#chargesTile .charge-row input')].reduce((sum, i) => sum + numFrom(i.value), 0);
+}
+
+let estimateText = '';
+function renderEstimate() {
+  const box = document.getElementById('estCards');
+  if (invoiceSource === 'cart' && currentCart) {
+    let grand = 0;
+    const parts = currentCart.items.map((id) => {
+      const tag = hc.tags[id];
+      if (!tag) return '';
+      const b = breakdownFor(tag, 0);
+      grand += b.total;
+      return mbCardHtml(tag.name, b, 'Item MRP');
+    });
+    box.innerHTML = parts.join('') + `<div class="mb-card mb-grand"><div class="mb-row mb-final"><span>Grand Total</span><b>₹${fmtINR(grand)}</b></div></div>`;
+    estimateText = currentCart.items.map((id) => hc.tags[id] ? hc.tags[id].name + ': ₹' + fmtINR(breakdownFor(hc.tags[id], 0).total) : '').join('\n') + '\nGrand Total: ₹' + fmtINR(grand);
+    return;
+  }
+  if (invoiceReturnScreen === screenScanReview) saveCurrentTag(false);
+  const tag = currentTagId && hc.tags[currentTagId];
+  if (!tag) { box.innerHTML = ''; estimateText = ''; return; }
+  const b = breakdownFor(tag, invoiceReturnScreen === screenScanReview ? currentOtherCharges() : 0);
+  box.innerHTML = mbCardHtml('MRP Breakdown', b, 'Final MRP');
+  estimateText = 'MRP Breakdown — ' + tag.name + '\n' + b.rows.map((r) => r.label + ': ₹' + fmtINR(r.amt)).join('\n') + '\nFinal MRP: ₹' + fmtINR(b.total);
+}
+
+let miniToastTimer = null;
+function showMiniToast(text) {
+  const t = document.getElementById('miniToast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(miniToastTimer);
+  miniToastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+function shareWhatsApp(text) { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); }
+function shareGmail(subject, text) { window.open('mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text), '_blank'); }
+
+// Estimated Invoice share options (dummy, same behaviour as the invoice preview's)
+document.getElementById('estShareBtn').addEventListener('click', () => shareWhatsApp(estimateText));
+document.getElementById('estDownloadBtn').addEventListener('click', () => window.print());
+document.getElementById('estWhatsapp').addEventListener('click', () => shareWhatsApp(estimateText));
+document.getElementById('estDrive').addEventListener('click', () => showMiniToast('Saved to Google Drive (demo)'));
+document.getElementById('estDownload').addEventListener('click', () => window.print());
+document.getElementById('estGmail').addEventListener('click', () => shareGmail('MRP Estimate', estimateText));
+document.getElementById('estPrint').addEventListener('click', () => window.print());
+
+// Invoice preview: the same icon row
+function invoiceShareText() {
+  return 'Invoice for ' + document.getElementById('invBilledName').textContent + '\nGrand Total: ' + document.getElementById('invGrandTotal').textContent + '\n— Pratham International (MRPscan)';
+}
+document.getElementById('invWhatsapp').addEventListener('click', () => document.getElementById('invShareBtn').click());
+document.getElementById('invDrive').addEventListener('click', () => showMiniToast('Saved to Google Drive (demo)'));
+document.getElementById('invDownload').addEventListener('click', () => document.getElementById('invDownloadBtn').click());
+document.getElementById('invGmail').addEventListener('click', () => shareGmail('Tax Invoice', invoiceShareText()));
+document.getElementById('invPrint').addEventListener('click', () => { setInvZoom(1); window.print(); });
+
+// ============================================================================
+// Wishlist item -> read-only scanner result (like the real app's result screen)
+// ============================================================================
+let wvTagId = null;
+const stripG = (v) => String(v || '').replace(/\s*g$/, '');
+function wvRow(label, value, cls) { return `<div class="wv-row${cls ? ' ' + cls : ''}"><span>${label}</span><b>${value}</b></div>`; }
+function renderWishView(tag) {
+  const f = tag.f;
+  const karat = String(f.revKarat || '').toUpperCase();
+  let html = `<div class="wv-mrp"><span>MRP Rate Amount</span><b><small>₹</small> ${fmtINR(tag.mrp)}</b></div>
+    <div class="fin-item-row wv-item-row">
+      <div class="fin-item-tile"><span>Item Name</span><b>${escHtml(tag.name)}</b></div>
+      <div class="fin-item-tile"><span>Item Code</span><b>${escHtml(tag.id)}</b></div>
+    </div>`;
+  html += `<div class="wv-card wv-gold"><div class="wv-title">Gold</div>` +
+    wvRow('Gross / Net Wt', escHtml(stripG(f.revGross)) + ' / ' + escHtml(stripG(f.revNet)) + ' g') +
+    `<div class="wv-row"><span>Tunch Purity<small>${escHtml(String(f.revPurity).replace('%', ''))} purity</small></span><b>${escHtml(karat)}</b></div>` +
+    wvRow('Pure Wt', escHtml(f.revPureWt)) +
+    wvRow('Gold Amount', '₹' + fmtINR(numFrom(f.revGoldAmt)), 'wv-amt') + `</div>`;
+  if (f.revDWt) {
+    html += `<div class="wv-card wv-diamond"><div class="wv-title">Diamond 1</div>` +
+      wvRow('Diamond Rate', escHtml(f.revDRate || '—') + '/ct') +
+      wvRow('Diamond Quality', '—') +
+      wvRow('Diamond Wt', escHtml(f.revDWt)) +
+      wvRow('Diamond Amount', '₹' + fmtINR(numFrom(f.revDAmt)), 'wv-amt') + `</div>`;
+  }
+  html += `<div class="wv-card wv-labour"><div class="wv-title">Labour Charge</div>` +
+    wvRow('Labour Code', escHtml(f.revLabCode || '—')) +
+    wvRow('Labour Rate', '₹' + escHtml(f.revLabRate) + ' /g') +
+    wvRow('Weight Used', escHtml(f.revLabWt)) +
+    wvRow('Final Labour Amount', '₹' + fmtINR(numFrom(f.revLabAmt)), 'wv-amt') + `</div>`;
+  if (numFrom(f.revWsAmt)) {
+    html += `<div class="wv-card wv-wastage"><div class="wv-title">Wastage</div>` +
+      wvRow('Wastage Code', escHtml(f.wastageCodeSelect)) +
+      wvRow('Weight Used', escHtml(f.wsWeightUsed)) +
+      wvRow('Wastage %', escHtml(f.revWsPct)) +
+      wvRow('Wastage Amount', '₹' + fmtINR(numFrom(f.revWsAmt)), 'wv-amt') + `</div>`;
+  }
+  html += mbCardHtml('MRP Breakdown', breakdownFor(tag, 0), 'Final MRP');
+  html += `<div class="wv-note">MRP = Gold + Stones + Labour + Wastage + Other Charges</div>`;
+  document.getElementById('wvBody').innerHTML = html;
+}
+function openWishView(id) {
+  const tag = hc.tags[id];
+  if (!tag) return;
+  wvTagId = id;
+  renderWishView(tag);
+  document.querySelector('#screenWishView .set-scroll').scrollTop = 0;
+  goForward(screenWishlist, screenWishView);
+}
+document.getElementById('wvBackBtn').addEventListener('click', () => goBackward(screenWishView, screenWishlist));
+document.getElementById('wvGenerateBtn').addEventListener('click', () => {
+  const tag = hc.tags[wvTagId];
+  if (!tag) return;
+  loadTagIntoReview(tag);
+  invoiceSource = 'single';
+  invoiceReturnScreen = screenWishView;
+  openInvoiceGen(screenWishView);
+});
 
 window.addEventListener('load', playSplash);

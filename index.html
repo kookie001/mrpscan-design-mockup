@@ -6,7 +6,7 @@
 <title>MRPscan — App Onboarding Demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=108">
+<link rel="stylesheet" href="styles.css?v=113">
 </head>
 <body>
 
@@ -1757,7 +1757,7 @@
                   <b id="revItemName">22K Gold Necklace</b>
                 </div>
                 <div class="fin-item-tile">
-                  <span>Item Number</span>
+                  <span>Item Code</span>
                   <b id="revItemNumber">TAG-10432</b>
                 </div>
               </div>
@@ -1840,6 +1840,7 @@
                     <select id="wsWeightUsed">
                       <option selected>Gross Wt</option>
                       <option>Net Wt</option>
+                      <option>Gold + DMD</option>
                     </select>
                   </label>
                   <label class="metal-field"><span>Wastage %</span><input id="revWsPct" value="8.0%"></label>
@@ -1889,6 +1890,20 @@
         </div>
       </section>
 
+      <!-- WISHLIST ITEM: read-only scanner result (MRP breakdown, no editing) -->
+      <section class="screen wish-view" id="screenWishView">
+        <div class="set-scroll">
+          <div class="set-header">
+            <button class="rev-back-btn" id="wvBackBtn" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <span class="set-header-title">Scanner Result</span>
+          </div>
+          <div id="wvBody"></div>
+          <button type="button" class="rev-outer-btn rev-invoice-outer wv-gen-btn" id="wvGenerateBtn">Generate Invoice</button>
+        </div>
+      </section>
+
+      <div class="mini-toast" id="miniToast"></div>
+
       <!-- ADD TO CART (tags selected in Wishlist -> grand total -> invoice) -->
       <section class="screen cart" id="screenCart">
         <div class="set-scroll">
@@ -1922,6 +1937,12 @@
             <span class="set-header-title">Invoice Generation</span>
           </div>
 
+          <div class="inv-tabs" role="tablist">
+            <button type="button" class="inv-tab active" id="invTabGst" data-tab="gst">GST Invoice</button>
+            <button type="button" class="inv-tab" id="invTabEst" data-tab="est">Estimated Invoice</button>
+          </div>
+
+          <div class="inv-tab-panel" id="invPanelGst">
           <div class="emp-form-card">
             <div class="bp-card-head">Customer Details</div>
             <div class="emp-form-body">
@@ -1937,6 +1958,18 @@
             <button type="button" class="rev-outer-btn rev-invoice-outer" id="invGenContinueBtn">Preview Invoice</button>
             <button type="button" class="rev-outer-btn rev-invoice-outer" id="invGenEInvoiceBtn">E-Invoice</button>
           </div>
+          </div>
+
+          <div class="inv-tab-panel" id="invPanelEst" hidden>
+            <div class="est-share-top"><div class="share-icons"><button type="button" class="share-ic" data-share="whatsapp" id="estWhatsapp" aria-label="Share on WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/><path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.3 0 .6.4.7 1 1.4 1.7 1.9.6.4 1.1.6 1.4.7.2.1.4 0 .5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.4.3.1.2.1.9-.2 1.6-.3.7-1.5 1.3-2.1 1.4-.5.1-1.2.1-1.9-.1-.5-.2-1-.4-1.8-.8-2.1-1.1-3.4-3.2-3.5-3.4-.1-.2-.9-1.2-.9-2.3s.6-1.6.8-1.8Z"/></svg></button><button type="button" class="share-ic" data-share="drive" id="estDrive" aria-label="Save to Google Drive"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#FFC107" d="M8.2 3h7.6l7 12.1h-7.6z"/><path fill="#1E88E5" d="M5.4 21l3.8-6.6h13.6L19 21z"/><path fill="#22A565" d="M1.2 15.1 8.2 3l3.8 6.6-7 12.1z"/></svg></button><button type="button" class="share-ic" data-share="download" id="estDownload" aria-label="Download"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M4.5 20h15" stroke="#D9291F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="share-ic" data-share="gmail" id="estGmail" aria-label="Send by Gmail"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#EA4335" d="M2.5 6.2 12 13.2l9.5-7v11.9c0 .9-.7 1.6-1.6 1.6h-2.6V10.4L12 14.4l-5.3-4v9.3H4.1c-.9 0-1.6-.7-1.6-1.6z"/><path fill="#C5221F" d="M2.5 6.2c0-1.5 1.7-2.3 2.9-1.4L12 9.7l6.6-4.9c1.2-.9 2.9-.1 2.9 1.4L12 13.2z"/></svg></button><button type="button" class="share-ic" data-share="print" id="estPrint" aria-label="Print"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M7 8V3.5h10V8M7 16.5H4.5V10a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v6.5H17" stroke="#D9291F" stroke-width="2" stroke-linejoin="round"/><path d="M7 13.5h10v7H7z" stroke="#D9291F" stroke-width="2" stroke-linejoin="round"/></svg></button></div></div>
+            <div class="est-cards" id="estCards"></div>
+            <div class="rev-outer-row inv-share-row">
+              <button class="rev-outer-btn rev-wishlist-outer" id="estShareBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20.5 12a8.5 8.5 0 1 1-4.1-7.3M20.5 3.5 17 7l1-4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Share on WhatsApp
+              </button>
+              <button class="rev-outer-btn rev-invoice-outer" id="estDownloadBtn">Download</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1948,6 +1981,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <span class="set-header-title">Invoice Preview</span>
+            <div class="share-icons"><button type="button" class="share-ic" data-share="whatsapp" id="invWhatsapp" aria-label="Share on WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/><path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.3 0 .6.4.7 1 1.4 1.7 1.9.6.4 1.1.6 1.4.7.2.1.4 0 .5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.4.3.1.2.1.9-.2 1.6-.3.7-1.5 1.3-2.1 1.4-.5.1-1.2.1-1.9-.1-.5-.2-1-.4-1.8-.8-2.1-1.1-3.4-3.2-3.5-3.4-.1-.2-.9-1.2-.9-2.3s.6-1.6.8-1.8Z"/></svg></button><button type="button" class="share-ic" data-share="drive" id="invDrive" aria-label="Save to Google Drive"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#FFC107" d="M8.2 3h7.6l7 12.1h-7.6z"/><path fill="#1E88E5" d="M5.4 21l3.8-6.6h13.6L19 21z"/><path fill="#22A565" d="M1.2 15.1 8.2 3l3.8 6.6-7 12.1z"/></svg></button><button type="button" class="share-ic" data-share="download" id="invDownload" aria-label="Download"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M4.5 20h15" stroke="#D9291F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="share-ic" data-share="gmail" id="invGmail" aria-label="Send by Gmail"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#EA4335" d="M2.5 6.2 12 13.2l9.5-7v11.9c0 .9-.7 1.6-1.6 1.6h-2.6V10.4L12 14.4l-5.3-4v9.3H4.1c-.9 0-1.6-.7-1.6-1.6z"/><path fill="#C5221F" d="M2.5 6.2c0-1.5 1.7-2.3 2.9-1.4L12 9.7l6.6-4.9c1.2-.9 2.9-.1 2.9 1.4L12 13.2z"/></svg></button><button type="button" class="share-ic" data-share="print" id="invPrint" aria-label="Print"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M7 8V3.5h10V8M7 16.5H4.5V10a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v6.5H17" stroke="#D9291F" stroke-width="2" stroke-linejoin="round"/><path d="M7 13.5h10v7H7z" stroke="#D9291F" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
           </div>
 
           <div class="inv-page-wrap" id="invPageWrap">
@@ -2160,6 +2194,6 @@
   <button class="replay-btn" id="replayBtn">↻ Replay splash animation</button>
 </div>
 
-<script src="script.js?v=105"></script>
+<script src="script.js?v=110"></script>
 </body>
 </html>
