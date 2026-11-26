@@ -49,3 +49,22 @@ Response 200 (application/json):
 
 - All screen content for Settings-menu screens (Dashboard Settings, Masters, Employee Manager, etc.) was built by reading the actual screen files in `frontend/app/dashboard/**` — field names, labels, and flow order match the real app; only the visual theme differs (cream/red instead of the old dark-green placeholder branding).
 - Several Settings-menu items are intentionally **not yet built** here (Password Manager, Credits & Subscription, Market Rates edit screens, Inventory, Invoice Preview) — ask before assuming a screen doesn't exist in the real app just because it's missing from this mockup.
+
+## Changelog
+
+### 26 Nov 2026
+
+- **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=113
+- **Code changes in this update:** https://github.com/kookie001/mrpscan-design-mockup/commit/87a3747
+
+**Added**
+- **Invoice page with 2 tabs.** "Generate Invoice" now opens a page with:
+  - **GST Invoice (with tax):** the existing flow, unchanged (customer details → Preview Invoice / E-Invoice popup).
+  - **Estimated Invoice (without tax):** an **MRP Breakdown** card filled from the scanned values. Gold and Labour always show; Diamond, Wastage and Other Charges show only when the tag has them; Final MRP is the total of the lines. From a cart it shows a small breakdown per item plus a **Grand Total**.
+  - Share options (demo): WhatsApp, Google Drive, Download, Gmail, Print, plus "Share on WhatsApp" and "Download" buttons.
+- **Share icon row on Invoice Preview** (WhatsApp, Drive, Download, Gmail, Print), so both invoice screens have the same options.
+- **Wishlist → read-only Scanner Result.** Opening a wishlist item shows a non-editable page: MRP Rate Amount, Item Name / Item Code tiles, Gold, Diamond, Labour Charge (with Final Labour Amount inside the card) and Wastage cards, MRP Breakdown, the formula note, and Generate Invoice.
+- **"Gold + DMD"** option in Scanner Result → Wastage → Weight Used (design only; its formula is not applied yet).
+
+**Changed**
+- Scanner Result: "Item Number" label renamed to **"Item Code"**.
