@@ -52,6 +52,22 @@ Response 200 (application/json):
 
 ## Changelog
 
+### 30 Nov 2026
+
+- **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=116
+- **Code changes in this update:** https://github.com/kookie001/mrpscan-design-mockup/commit/6e67c3d
+
+**Changed**
+- **Tab order swapped** on the invoice page: **Estimated Invoice** first with "(No tax)" under it, then **GST Invoice** with "(with tax)" under it.
+- **Estimated Invoice is now the default.** "Generate Invoice" opens the Estimated Invoice tab from the scanner result, the cart and the wishlist read-only page.
+
+**Added**
+- **Item Name and Item Code in the MRP Breakdown** on the Estimated Invoice, shown at the top of the card (and on every item's card when coming from the cart). The WhatsApp/Gmail share text includes them too.
+- **Estimate PDF:** Download / Print on the Estimated Invoice now prints only the "Estimated Invoice (No tax)" heading and the breakdown card(s) on a clean A4 page (use "Save as PDF" in the print dialog).
+
+**Fixed**
+- The estimate print/PDF came out blank, because the tax-invoice print rules hid everything else on the page.
+
 ### 26 Nov 2026
 
 - **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=113
