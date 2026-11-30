@@ -711,6 +711,34 @@ addChargeBtn.addEventListener('click', () => {
   row.querySelector('input').focus();
 });
 
+// -- Tax (3%) radio + Discount (₹): both change the MRP shown at the top (design only) --
+let revTaxOn = false;
+function revBaseMrp() { return currentTagId && hc.tags[currentTagId] ? hc.tags[currentTagId].mrp : 0; }
+function currentDiscount() { return Math.min(numFrom(document.getElementById('revDiscount').value), revBaseMrp()); }
+function currentTax() { return revTaxOn ? numFrom(document.getElementById('revTaxAmt').value) : 0; }
+function updateRevMrp() {
+  const base = revBaseMrp();
+  document.getElementById('revMrpAmount').textContent = fmtINR(base - currentDiscount() + currentTax());
+}
+function setTaxOn(on) {
+  revTaxOn = on;
+  const btn = document.getElementById('revTaxToggle');
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-checked', String(on));
+  document.getElementById('taxTile').classList.toggle('on', on);
+}
+document.getElementById('revTaxToggle').addEventListener('click', () => { setTaxOn(!revTaxOn); updateRevMrp(); });
+document.getElementById('revTaxAmt').addEventListener('input', (e) => {
+  const digits = e.target.value.replace(/[^0-9]/g, '');
+  e.target.value = digits ? fmtINR(Number(digits)) : '';
+  updateRevMrp();
+});
+document.getElementById('revDiscount').addEventListener('input', (e) => {
+  const digits = e.target.value.replace(/[^0-9]/g, '');
+  e.target.value = digits ? fmtINR(Number(digits)) : '';
+  updateRevMrp();
+});
+
 // -- Invoice Generation (customer details) -> Invoice Preview --
 document.getElementById('invGenBackBtn').addEventListener('click', () => {
   goBackward(screenInvoiceGen, invoiceReturnScreen);
@@ -2163,8 +2191,19 @@ function hcSeed() {
     ],
     checkouts: [],
   };
+  hcSeedReports();
   [['CO-1', now - D - H, ['TAG-10432', 'PK-1042']], ['CO-2', now - 4 * D, ['TAG-20871', 'TAG-30145', 'TAG-40519']]].forEach(([id, ts, items]) => {
     hc.checkouts.push({ id, ts, items, total: hcSumMrp(items) });
+  });
+}
+function hcSeedReports() {
+  const now = Date.now(), H = 3600000, D = 86400000;
+  hc.reports = [];
+  [['TAG-10432', now - 3 * H], ['TAG-20871', now - D - 4 * H], ['TAG-40519', now - 3 * D]].forEach(([id, ts]) => {
+    const tag = hc.tags[id];
+    if (!tag) return;
+    const b = breakdownFor(tag, 0);
+    hc.reports.push({ id: 'RP-' + id, ts, title: tag.name, sub: tag.id, total: b.total, cards: mbCardHtml('MRP Breakdown', b, 'Final MRP', tag) });
   });
 }
 function hcLoad() {
@@ -2243,7 +2282,10 @@ function loadTagIntoReview(tag, returnScreen) {
   });
   document.getElementById('revItemName').textContent = tag.name;
   document.getElementById('revItemNumber').textContent = tag.id;
-  document.getElementById('revMrpAmount').textContent = fmtINR(tag.mrp);
+  document.getElementById('revDiscount').value = '';
+  document.getElementById('revTaxAmt').value = fmtINR(Math.round(tag.mrp * 0.03));
+  setTaxOn(false);
+  updateRevMrp();
   document.querySelectorAll('#screenScanReview .invalid').forEach((el) => el.classList.remove('invalid'));
   hcLoading = false;
   updateWishBtn();
@@ -2476,26 +2518,46 @@ function hcRenderLists() {
     const n = c.items.length;
     return hcEntryHtml(`data-kind="cart" data-id="${escHtml(c.id)}"`, 'Cart · ' + n + (n === 1 ? ' item' : ' items'), fmtWhen(c.ts), '₹ ' + fmtINR(hcSumMrp(c.items)));
   }).join('') || empty;
+  hcRenderReports();
+  if (typeof hlRefresh === 'function') hlRefresh();
+}
+function hcRenderReports() {
+  document.getElementById('hcReportsList').innerHTML = (hc.reports || []).slice(0, 30).map((r) =>
+    hcEntryHtml(`data-kind="report" data-id="${escHtml(r.id)}"`, escHtml(r.title), (r.sub ? escHtml(r.sub) + ' · ' : '') + fmtWhen(r.ts), '₹ ' + fmtINR(r.total))
+  ).join('') || '<div class="hc-empty">Nothing here yet.</div>';
 }
 function hcRenderAll() {
   renderWishlist();
   hcRenderLists();
   updateWishBtn();
 }
+// Each History tile opens its list on a separate page (no dropdowns)
+const screenHistList = document.getElementById('screenHistList');
+NAV_VISIBLE_SCREENS.push(screenHistList);
+let histListSrc = null;
+function hlRefresh() {
+  if (histListSrc) document.getElementById('hlList').innerHTML = document.getElementById(histListSrc).innerHTML;
+}
 document.querySelectorAll('#hcCard .hc-head').forEach((head) => {
   head.addEventListener('click', () => {
-    const open = head.nextElementSibling.classList.toggle('show');
-    head.classList.toggle('open', open);
+    histListSrc = head.nextElementSibling.querySelector('.hc-list').id;
+    document.getElementById('hlTitle').textContent = head.querySelector('span').textContent;
+    hlRefresh();
+    screenHistList.querySelector('.set-scroll').scrollTop = 0;
+    goForward(screenHistoryCart, screenHistList);
   });
 });
-document.getElementById('hcCard').addEventListener('click', (e) => {
+document.getElementById('hlBackBtn').addEventListener('click', () => goBackward(screenHistList, screenHistoryCart));
+document.getElementById('hlList').addEventListener('click', (e) => {
   const entry = e.target.closest('.hc-entry');
   if (!entry) return;
-  if (entry.dataset.kind === 'cart') {
+  if (entry.dataset.kind === 'report') {
+    openReport(entry.dataset.id);
+  } else if (entry.dataset.kind === 'cart') {
     const c = hc.checkouts.find((x) => x.id === entry.dataset.id);
-    if (c) openCart(c, screenHistoryCart);
+    if (c) openCart(c, screenHistList);
   } else {
-    openSavedTag(entry.dataset.id, screenHistoryCart);
+    openSavedTag(entry.dataset.id, screenHistList);
   }
 });
 
@@ -2517,7 +2579,20 @@ eInvPopup.addEventListener('click', () => eInvPopup.classList.remove('show'));
   [['WS-08', '8'], ['WS-10', '10'], ['WS-12', '12']].forEach(([code, pct]) => createWstRow(code, pct, true));
 }());
 
+// ---- History -> Reports: read-only view of a saved Estimated Invoice ----
+const screenReportView = document.getElementById('screenReportView');
+function openReport(id) {
+  const r = hc.reports.find((x) => x.id === id);
+  if (!r) return;
+  document.getElementById('rvBody').innerHTML = r.cards;
+  document.getElementById('rvSub').textContent = '(No tax) · ' + fmtWhen(r.ts);
+  screenReportView.querySelector('.set-scroll').scrollTop = 0;
+  goForward(screenHistList, screenReportView);
+}
+document.getElementById('rvBackBtn').addEventListener('click', () => goBackward(screenReportView, screenHistList));
+
 hcLoad();
+if (!hc.reports) { hcSeedReports(); hcSave(); }
 hcRenderAll();
 
 
@@ -2556,7 +2631,7 @@ function mbCardHtml(title, b, finalLabel, tag) {
       `<div class="mb-row"><span>Item Code</span><b>${escHtml(tag.id)}</b></div></div>`
     : '';
   return `<div class="mb-card"><div class="mb-title">${escHtml(title)}</div>` + itemRows +
-    b.rows.map((r) => `<div class="mb-row"><span>${r.label}</span><b>₹${fmtINR(r.amt)}</b></div>`).join('') +
+    b.rows.map((r) => `<div class="mb-row${r.amt < 0 ? ' mb-minus' : ''}"><span>${r.label}</span><b>${r.amt < 0 ? '− ' : ''}₹${fmtINR(Math.abs(r.amt))}</b></div>`).join('') +
     `<div class="mb-row mb-final"><span>${finalLabel}</span><b>₹${fmtINR(b.total)}</b></div></div>`;
 }
 function currentOtherCharges() {
@@ -2564,6 +2639,7 @@ function currentOtherCharges() {
 }
 
 let estimateText = '';
+let estimateMeta = null;
 function renderEstimate() {
   const box = document.getElementById('estCards');
   if (invoiceSource === 'cart' && currentCart) {
@@ -2576,6 +2652,7 @@ function renderEstimate() {
       return mbCardHtml('Item ' + (++n), b, 'Item MRP', tag);
     });
     box.innerHTML = parts.join('') + `<div class="mb-card mb-grand"><div class="mb-row mb-final"><span>Grand Total</span><b>₹${fmtINR(grand)}</b></div></div>`;
+    estimateMeta = { title: 'Cart · ' + n + (n === 1 ? ' item' : ' items'), sub: '', total: grand };
     estimateText = currentCart.items.map((id) => hc.tags[id] ? hc.tags[id].name + ' (' + id + '): ₹' + fmtINR(breakdownFor(hc.tags[id], 0).total) : '').join('\n') + '\nGrand Total: ₹' + fmtINR(grand);
     return;
   }
@@ -2583,8 +2660,11 @@ function renderEstimate() {
   const tag = currentTagId && hc.tags[currentTagId];
   if (!tag) { box.innerHTML = ''; estimateText = ''; return; }
   const b = breakdownFor(tag, invoiceReturnScreen === screenScanReview ? currentOtherCharges() : 0);
+  const disc = invoiceReturnScreen === screenScanReview ? currentDiscount() : 0;
+  if (disc) { b.rows.push({ label: 'Discount', amt: -disc }); b.total -= disc; }
   box.innerHTML = mbCardHtml('MRP Breakdown', b, 'Final MRP', tag);
-  estimateText = 'MRP Breakdown\nItem Name: ' + tag.name + '\nItem Code: ' + tag.id + '\n' + b.rows.map((r) => r.label + ': ₹' + fmtINR(r.amt)).join('\n') + '\nFinal MRP: ₹' + fmtINR(b.total);
+  estimateMeta = { title: tag.name, sub: tag.id, total: b.total };
+  estimateText = 'MRP Breakdown\nItem Name: ' + tag.name + '\nItem Code: ' + tag.id + '\n' + b.rows.map((r) => r.label + ': ' + (r.amt < 0 ? '-' : '') + '₹' + fmtINR(Math.abs(r.amt))).join('\n') + '\nFinal MRP: ₹' + fmtINR(b.total);
 }
 
 let miniToastTimer = null;
@@ -2604,12 +2684,21 @@ function printEstimate() {
   const area = document.getElementById('printArea');
   area.innerHTML = '<div class="pa-head"><b>Estimated Invoice</b><span>(No tax)</span></div>' + document.getElementById('estCards').innerHTML;
   document.body.classList.add('print-est');
+  saveReport();
   window.print();
+}
+function saveReport() {
+  const cards = document.getElementById('estCards').innerHTML;
+  if (!estimateMeta || !cards) return;
+  if (hc.reports[0] && hc.reports[0].cards === cards) return; // same estimate saved twice in a row
+  hc.reports.unshift({ id: 'RP-' + Date.now(), ts: Date.now(), title: estimateMeta.title, sub: estimateMeta.sub, total: estimateMeta.total, cards });
+  hcSave();
+  hcRenderLists();
 }
 window.addEventListener('afterprint', () => document.body.classList.remove('print-est'));
 document.getElementById('estDownloadBtn').addEventListener('click', printEstimate);
 document.getElementById('estWhatsapp').addEventListener('click', () => shareWhatsApp(estimateText));
-document.getElementById('estDrive').addEventListener('click', () => showMiniToast('Saved to Google Drive (demo)'));
+document.getElementById('estDrive').addEventListener('click', () => { saveReport(); showMiniToast('Saved · added to Reports'); });
 document.getElementById('estDownload').addEventListener('click', printEstimate);
 document.getElementById('estGmail').addEventListener('click', () => shareGmail('MRP Estimate', estimateText));
 document.getElementById('estPrint').addEventListener('click', printEstimate);
