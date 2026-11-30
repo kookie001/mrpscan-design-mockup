@@ -52,6 +52,20 @@ Response 200 (application/json):
 
 ## Changelog
 
+### 30 Nov 2026 (update 2)
+
+- **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=121
+- **Code changes in this update:** https://github.com/kookie001/mrpscan-design-mockup/commit/96e0568
+
+**Added**
+- **Tax (3%) card** on the scanner result, under Other Charges. It shows 3% of the MRP by default, the amount can be edited by tapping it, and a radio button turns it on or off (off by default). When on, it is added to the MRP at the top.
+- **Discount card** under Tax. The salesman types a rupee amount and the MRP at the top goes down straight away. The discount also shows as a minus row in the Estimated Invoice breakdown.
+- **Reports** in History (4th tile): a list of Estimated Invoices. An entry is saved only when the estimate is saved (Drive icon) or downloaded/printed. Tapping one opens that estimate read-only. A few dummy reports are included.
+
+**Changed**
+- **History lists open on their own page.** Tag scan history, Wishlist history, Checkout history and Reports are no longer dropdowns; each tile opens a separate page with its list.
+- Discount input shows a single glowing outline when typing (the inner black outline is gone).
+
 ### 30 Nov 2026
 
 - **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=116
