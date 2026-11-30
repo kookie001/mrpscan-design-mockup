@@ -2536,7 +2536,7 @@ function setInvoiceTab(tab) {
 document.querySelectorAll('.inv-tab').forEach((b) => b.addEventListener('click', () => setInvoiceTab(b.dataset.tab)));
 
 function openInvoiceGen(fromScreen) {
-  setInvoiceTab('gst');
+  setInvoiceTab('est');
   goForward(fromScreen, screenInvoiceGen);
 }
 
@@ -2550,8 +2550,12 @@ function breakdownFor(tag, otherCharges) {
   if (otherCharges) rows.push({ label: 'Other Charges', amt: otherCharges });
   return { rows, total: rows.reduce((sum, r) => sum + r.amt, 0) };
 }
-function mbCardHtml(title, b, finalLabel) {
-  return `<div class="mb-card"><div class="mb-title">${escHtml(title)}</div>` +
+function mbCardHtml(title, b, finalLabel, tag) {
+  const itemRows = tag
+    ? `<div class="mb-item"><div class="mb-row"><span>Item Name</span><b>${escHtml(tag.name)}</b></div>` +
+      `<div class="mb-row"><span>Item Code</span><b>${escHtml(tag.id)}</b></div></div>`
+    : '';
+  return `<div class="mb-card"><div class="mb-title">${escHtml(title)}</div>` + itemRows +
     b.rows.map((r) => `<div class="mb-row"><span>${r.label}</span><b>₹${fmtINR(r.amt)}</b></div>`).join('') +
     `<div class="mb-row mb-final"><span>${finalLabel}</span><b>₹${fmtINR(b.total)}</b></div></div>`;
 }
@@ -2563,24 +2567,24 @@ let estimateText = '';
 function renderEstimate() {
   const box = document.getElementById('estCards');
   if (invoiceSource === 'cart' && currentCart) {
-    let grand = 0;
+    let grand = 0, n = 0;
     const parts = currentCart.items.map((id) => {
       const tag = hc.tags[id];
       if (!tag) return '';
       const b = breakdownFor(tag, 0);
       grand += b.total;
-      return mbCardHtml(tag.name, b, 'Item MRP');
+      return mbCardHtml('Item ' + (++n), b, 'Item MRP', tag);
     });
     box.innerHTML = parts.join('') + `<div class="mb-card mb-grand"><div class="mb-row mb-final"><span>Grand Total</span><b>₹${fmtINR(grand)}</b></div></div>`;
-    estimateText = currentCart.items.map((id) => hc.tags[id] ? hc.tags[id].name + ': ₹' + fmtINR(breakdownFor(hc.tags[id], 0).total) : '').join('\n') + '\nGrand Total: ₹' + fmtINR(grand);
+    estimateText = currentCart.items.map((id) => hc.tags[id] ? hc.tags[id].name + ' (' + id + '): ₹' + fmtINR(breakdownFor(hc.tags[id], 0).total) : '').join('\n') + '\nGrand Total: ₹' + fmtINR(grand);
     return;
   }
   if (invoiceReturnScreen === screenScanReview) saveCurrentTag(false);
   const tag = currentTagId && hc.tags[currentTagId];
   if (!tag) { box.innerHTML = ''; estimateText = ''; return; }
   const b = breakdownFor(tag, invoiceReturnScreen === screenScanReview ? currentOtherCharges() : 0);
-  box.innerHTML = mbCardHtml('MRP Breakdown', b, 'Final MRP');
-  estimateText = 'MRP Breakdown — ' + tag.name + '\n' + b.rows.map((r) => r.label + ': ₹' + fmtINR(r.amt)).join('\n') + '\nFinal MRP: ₹' + fmtINR(b.total);
+  box.innerHTML = mbCardHtml('MRP Breakdown', b, 'Final MRP', tag);
+  estimateText = 'MRP Breakdown\nItem Name: ' + tag.name + '\nItem Code: ' + tag.id + '\n' + b.rows.map((r) => r.label + ': ₹' + fmtINR(r.amt)).join('\n') + '\nFinal MRP: ₹' + fmtINR(b.total);
 }
 
 let miniToastTimer = null;
@@ -2596,12 +2600,19 @@ function shareGmail(subject, text) { window.open('mailto:?subject=' + encodeURIC
 
 // Estimated Invoice share options (dummy, same behaviour as the invoice preview's)
 document.getElementById('estShareBtn').addEventListener('click', () => shareWhatsApp(estimateText));
-document.getElementById('estDownloadBtn').addEventListener('click', () => window.print());
+function printEstimate() {
+  const area = document.getElementById('printArea');
+  area.innerHTML = '<div class="pa-head"><b>Estimated Invoice</b><span>(No tax)</span></div>' + document.getElementById('estCards').innerHTML;
+  document.body.classList.add('print-est');
+  window.print();
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('print-est'));
+document.getElementById('estDownloadBtn').addEventListener('click', printEstimate);
 document.getElementById('estWhatsapp').addEventListener('click', () => shareWhatsApp(estimateText));
 document.getElementById('estDrive').addEventListener('click', () => showMiniToast('Saved to Google Drive (demo)'));
-document.getElementById('estDownload').addEventListener('click', () => window.print());
+document.getElementById('estDownload').addEventListener('click', printEstimate);
 document.getElementById('estGmail').addEventListener('click', () => shareGmail('MRP Estimate', estimateText));
-document.getElementById('estPrint').addEventListener('click', () => window.print());
+document.getElementById('estPrint').addEventListener('click', printEstimate);
 
 // Invoice preview: the same icon row
 function invoiceShareText() {

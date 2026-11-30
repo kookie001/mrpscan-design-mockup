@@ -2640,7 +2640,7 @@ body {
 
 /* ==================== INVOICE TABS + ESTIMATED INVOICE ==================== */
 .inv-tabs { display: flex; gap: 4px; background: var(--bg-alt); border: 1px solid var(--border); border-radius: 999px; padding: 4px; margin-bottom: 16px; flex-shrink: 0; }
-.inv-tab { flex: 1; height: 40px; border: none; border-radius: 999px; background: none; cursor: pointer; font-family: inherit; font-size: 0.84rem; font-weight: 800; color: var(--text-dim); transition: background .2s ease, color .2s ease; }
+.inv-tab { flex: 1; min-height: 46px; padding: 5px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.15; border: none; border-radius: 999px; background: none; cursor: pointer; font-family: inherit; font-size: 0.84rem; font-weight: 800; color: var(--text-dim); transition: background .2s ease, color .2s ease; }
 .inv-tab.active { background: linear-gradient(135deg, var(--gold-light), var(--gold-deep)); color: #fff; box-shadow: 0 6px 14px -8px var(--glow); }
 .inv-tab-panel[hidden] { display: none; }
 .est-share-top { display: flex; justify-content: flex-end; margin-bottom: 12px; }
@@ -2698,3 +2698,25 @@ body {
   opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; white-space: nowrap;
 }
 .mini-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.inv-tab small { font-size: 0.66rem; font-weight: 700; opacity: 0.8; }
+.mb-item { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; }
+.mb-item .mb-row b { font-size: 0.88rem; font-weight: 800; text-align: right; }
+
+/* ---- Estimated Invoice PDF / print: only the breakdown card(s), clean A4 ---- */
+#printArea { display: none; }
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body.print-est { background: #fff !important; display: block !important; min-height: 0 !important; height: auto !important; padding: 0 !important; overflow: visible !important; }
+  body.print-est > *:not(#printArea) { display: none !important; }
+  body.print-est #printArea {
+    display: flex !important; flex-direction: column; gap: 14px; max-width: 520px; margin: 0 auto;
+    font-family: 'Inter', sans-serif; color: var(--text);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  body.print-est .pa-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  body.print-est .pa-head b { font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; }
+  body.print-est .pa-head span { font-size: 0.9rem; color: var(--text-dim); font-weight: 600; }
+  body.print-est .mb-card { break-inside: avoid; }
+  body.print-est #printArea, body.print-est #printArea * { visibility: visible !important; }
+}
