@@ -52,6 +52,20 @@ Response 200 (application/json):
 
 ## Changelog
 
+### 1 Dec 2026
+
+- **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=122
+- **Code changes in this update:** https://github.com/kookie001/mrpscan-design-mockup/commit/2bd9528
+
+**Changed**
+- **Login opens straight on the MPIN.** After the splash the app lands on Login with the remembered number ("Logging in as +91 98••• ••210") and only the 4-digit MPIN; entering it opens Home. "Not you? Change number" opens the phone + OTP flow. The Create account screen no longer opens first; "New user? Create account" on Login opens it. Demo MPIN is now **1111**.
+- **History is numbered and renamed:** 1. Tag scan history, 2. Wishlist history, 3. Estimates (was Reports), 4. Cart History (was Checkout history).
+- **Set Permissions** blocks are numbered 1-4.
+
+**Added**
+- **5. History in Set Permissions:** checkboxes for A. Tag History, B. Cart History, C. Wishlist History, D. Estimated Invoice History (all on by default), plus "Own history only" / "All employees' history".
+- **Credits Used** card on the employee's page (total used, this month, last used). Tapping it opens a day-wise list of how the credits were used (1 tag scan = 1 credit, dummy data).
+
 ### 30 Nov 2026 (update 2)
 
 - **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=121
