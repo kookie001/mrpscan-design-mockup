@@ -42,7 +42,8 @@ function playSplash() {
   at(2300, () => screenSplash.classList.add('exit'));
   at(2700, () => {
     screenSplash.classList.remove('active');
-    screenSignup.classList.add('active', 'enter');
+    resetLoginScreen();
+    screenLogin.classList.add('active', 'enter');
   });
 }
 
@@ -81,7 +82,7 @@ function wireMpinEyeToggle(buttonId, containerId) {
 }
 
 // ---- MPIN login -> home ----
-const TEST_MPIN = '1234';
+const TEST_MPIN = '1111';
 const loginErrorMsg = document.getElementById('loginErrorMsg');
 const loginMpinField = document.getElementById('loginMpinDigits').closest('.field');
 
@@ -485,10 +486,12 @@ sendCodeLogin.addEventListener('click', () => {
 });
 loginPhone.addEventListener('input', () => setInvalid(loginPhoneField, false));
 
+// Returning user: phone is remembered, so Login opens straight on the MPIN step.
 function resetLoginScreen() {
   loginOtp.reset();
-  loginPhoneCollapse.classList.add('open');
-  loginMpinCollapse.classList.remove('open');
+  document.getElementById('loginKnown').hidden = false;
+  loginPhoneCollapse.classList.remove('open');
+  loginMpinCollapse.classList.add('open');
   loginPhone.value = '';
   loginPhone.readOnly = false;
   sendCodeLogin.disabled = false;
@@ -498,6 +501,19 @@ function resetLoginScreen() {
   loginMpinField.classList.remove('invalid');
   loginErrorMsg.classList.remove('show');
 }
+
+document.getElementById('loginChangeNumber').addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('loginKnown').hidden = true;
+  clearMpinDigits('loginMpinDigits');
+  loginMpinCollapse.classList.remove('open');
+  loginPhoneCollapse.classList.add('open');
+  setTimeout(() => loginPhone.focus(), 300);
+});
+document.getElementById('goSignupFromLogin').addEventListener('click', (e) => {
+  e.preventDefault();
+  goForward(screenLogin, screenSignup);
+});
 
 document.getElementById('goLoginFromSignup').addEventListener('click', (e) => {
   e.preventDefault();
@@ -1810,7 +1826,7 @@ function wirePermDropdown(key) {
     head.classList.toggle('open', isOpen);
   });
 }
-['permGoldMatrix', 'permRateEdit', 'permRateOpt'].forEach(wirePermDropdown);
+['permGoldMatrix', 'permRateEdit', 'permRateOpt', 'permHistory'].forEach(wirePermDropdown);
 
 function resetEmpMpinScreen() {
   clearMpinDigits('empMpinNewDigits');
@@ -1834,6 +1850,31 @@ document.getElementById('empMpinSubmitBtn').addEventListener('click', () => {
   document.getElementById('empDetailMpin').textContent = next;
   goBackward(screenEmpMpin, screenEmpDetail);
 });
+
+// -- Employee -> Credits Used (dummy log: 1 tag scan = 1 credit) --
+const screenEmpCredits = document.getElementById('screenEmpCredits');
+NAV_VISIBLE_SCREENS.push(screenEmpCredits);
+function renderEmpCredits() {
+  const now = Date.now(), M = 60000, H = 3600000, D = 86400000;
+  const days = [
+    ['Today', [[0, 'TAG-10432', '22K Gold Necklace', 20 * M], [1, 'PK-1042', 'Diamond Ring', 2 * H], [2, 'TAG-30145', '22K Gold Chain', 3 * H], [3, 'TAG-50002', '24K Gold Coin', 5 * H]]],
+    ['Yesterday', [[0, 'TAG-20871', '18K Gold Bangle', D + H], [1, 'TAG-40519', '20K Gold Earrings', D + 4 * H], [2, 'TAG-10432', '22K Gold Necklace', D + 6 * H]]],
+    [new Date(now - 3 * D).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }), [[0, 'TAG-30145', '22K Gold Chain', 3 * D + 2 * H], [1, 'PK-1042', 'Diamond Ring', 3 * D + 5 * H]]],
+  ];
+  document.getElementById('ecrList').innerHTML = days.map(([label, rows]) =>
+    `<div class="ecr-day"><span>${label}</span><b>${rows.length} credits</b></div><div class="hc-card">` +
+    rows.map(([, code, name, ago]) => {
+      const time = new Date(now - ago).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+      return `<div class="hc-entry"><div class="hc-entry-main"><span class="hc-entry-title">Tag scan · ${escHtml(name)}</span><span class="hc-entry-sub">${escHtml(code)} · ${time}</span></div><span class="hc-entry-price">− 1 credit</span></div>`;
+    }).join('') + '</div>'
+  ).join('');
+}
+document.getElementById('empCreditsBtn').addEventListener('click', () => {
+  renderEmpCredits();
+  screenEmpCredits.querySelector('.set-scroll').scrollTop = 0;
+  goForward(screenEmpDetail, screenEmpCredits);
+});
+document.getElementById('empCreditsBackBtn').addEventListener('click', () => goBackward(screenEmpCredits, screenEmpDetail));
 
 document.getElementById('empDetailBackBtn').addEventListener('click', () => {
   goBackward(screenEmpDetail, screenEmpList);
@@ -2541,7 +2582,7 @@ function hlRefresh() {
 document.querySelectorAll('#hcCard .hc-head').forEach((head) => {
   head.addEventListener('click', () => {
     histListSrc = head.nextElementSibling.querySelector('.hc-list').id;
-    document.getElementById('hlTitle').textContent = head.querySelector('span').textContent;
+    document.getElementById('hlTitle').textContent = head.dataset.title;
     hlRefresh();
     screenHistList.querySelector('.set-scroll').scrollTop = 0;
     goForward(screenHistoryCart, screenHistList);
@@ -2698,7 +2739,7 @@ function saveReport() {
 window.addEventListener('afterprint', () => document.body.classList.remove('print-est'));
 document.getElementById('estDownloadBtn').addEventListener('click', printEstimate);
 document.getElementById('estWhatsapp').addEventListener('click', () => shareWhatsApp(estimateText));
-document.getElementById('estDrive').addEventListener('click', () => { saveReport(); showMiniToast('Saved · added to Reports'); });
+document.getElementById('estDrive').addEventListener('click', () => { saveReport(); showMiniToast('Saved · added to Estimates'); });
 document.getElementById('estDownload').addEventListener('click', printEstimate);
 document.getElementById('estGmail').addEventListener('click', () => shareGmail('MRP Estimate', estimateText));
 document.getElementById('estPrint').addEventListener('click', printEstimate);

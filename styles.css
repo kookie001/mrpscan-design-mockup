@@ -2748,3 +2748,40 @@ body {
 /* ---- History: tiles open a separate list page ---- */
 #hcCard .hc-body { display: none; }
 .hl-card .hc-entry:first-child, .hl-card .hc-empty:first-child { border-top: none; }
+
+/* ---- Login: remembered number ---- */
+.login-known { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: -4px 0 18px; }
+.login-known[hidden] { display: none; }
+.login-known span { font-size: 0.86rem; color: var(--text-dim); font-weight: 500; }
+.login-known b { color: var(--text); font-weight: 700; }
+.login-known a { font-size: 0.82rem; color: var(--gold-deep); font-weight: 700; text-decoration: none; }
+.login-switch { margin-top: 22px; }
+
+/* ---- History: serial numbers ---- */
+.hc-no { font-style: normal; color: var(--gold-deep); font-weight: 800; margin-right: 4px; }
+
+/* ---- Permissions: sub-heading inside a dropdown ---- */
+.perm-sub-head {
+  padding: 10px 16px 6px; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-dim); border-top: 1px solid var(--border);
+}
+
+/* ---- Employee: Credits Used ---- */
+.ecr-card { display: block; width: 100%; padding: 0; text-align: left; font-family: inherit; cursor: pointer; }
+.ecr-card:active { transform: scale(0.985); }
+.ecr-stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 8px 12px; }
+.ecr-stats div { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.ecr-stats div + div { border-left: 1px solid var(--border); }
+.ecr-stats b { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+.ecr-stats span { font-size: 0.68rem; font-weight: 600; color: var(--text-dim); }
+.ecr-foot {
+  display: flex; align-items: center; justify-content: space-between; padding: 11px 16px;
+  border-top: 1px solid var(--border); color: var(--gold-deep); font-size: 0.78rem; font-weight: 700;
+}
+.ecr-summary { margin-bottom: 16px; flex-shrink: 0; }
+.ecr-note { padding: 9px 16px; border-top: 1px solid var(--border); font-size: 0.72rem; color: var(--text-dim); font-weight: 600; text-align: center; background: var(--bg-alt); }
+.ecr-list { display: flex; flex-direction: column; gap: 8px; }
+.ecr-day { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 4px 0; }
+.ecr-day span { font-size: 0.78rem; font-weight: 800; color: var(--text); }
+.ecr-day b { font-size: 0.72rem; font-weight: 700; color: var(--text-dim); }
+.ecr-list .hc-entry:first-child { border-top: none; }
