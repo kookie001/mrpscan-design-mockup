@@ -2760,12 +2760,6 @@ body {
 /* ---- History: serial numbers ---- */
 .hc-no { font-style: normal; color: var(--gold-deep); font-weight: 800; margin-right: 4px; }
 
-/* ---- Permissions: sub-heading inside a dropdown ---- */
-.perm-sub-head {
-  padding: 10px 16px 6px; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--text-dim); border-top: 1px solid var(--border);
-}
-
 /* ---- Employee: Credits Used ---- */
 .ecr-card { display: block; width: 100%; padding: 0; text-align: left; font-family: inherit; cursor: pointer; }
 .ecr-card:active { transform: scale(0.985); }
