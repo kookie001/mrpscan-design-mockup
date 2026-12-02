@@ -52,6 +52,14 @@ Response 200 (application/json):
 
 ## Changelog
 
+### 2 Dec 2026
+
+- **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=123
+- **Code changes in this update:** https://github.com/kookie001/mrpscan-design-mockup/commit/1e82940
+
+**Removed**
+- The **"Whose history can they see?"** section ("Own history only" / "All employees' history") from **Set Permissions -> 5. History**. The block now has only the four checkboxes: A. Tag History, B. Cart History, C. Wishlist History, D. Estimated Invoice History.
+
 ### 1 Dec 2026
 
 - **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=122
