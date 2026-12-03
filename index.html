@@ -6,7 +6,7 @@
 <title>MRPscan — App Onboarding Demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=123">
+<link rel="stylesheet" href="styles.css?v=126">
 </head>
 <body>
 
@@ -1512,7 +1512,7 @@
                 <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Life time access</span></li>
                 <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Free 1000 Credits</span></li>
                 <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>+ Everything in Free trial</span></li>
-                <li class="sub-check-price"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sub-price-block"><span class="sub-price-amt">₹ 12,000</span><span class="sub-price-gst">Plus GST</span><small>(one time purchase)</small></span></li>
+                <li class="sub-check-price"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sub-price-block"><span class="sub-price-amt">₹ 15,000</span><span class="sub-price-gst">Plus GST</span><small>(one time purchase)</small></span></li>
               </ul>
               <button class="sub-panel-btn sub-btn-primary" id="subPurchaseBtn">Purchase Now</button>
             </div>
@@ -1886,9 +1886,12 @@
               </div>
 
               <div class="charges-tile tax-tile" id="taxTile">
-                <span>Tax (3%)</span>
+                <div class="tax-left">
+                  <span>Tax</span>
+                  <div class="input-icon tax-input"><input id="revTaxPct" inputmode="decimal" value="3" aria-label="Tax percent"><span>%</span></div>
+                </div>
                 <div class="tax-right">
-                  <div class="input-icon tax-input"><span>₹</span><input id="revTaxAmt" inputmode="numeric" value="0" aria-label="Tax amount"></div>
+                  <b class="tax-amt" id="revTaxAmt" hidden></b>
                   <button type="button" class="tax-radio" id="revTaxToggle" role="switch" aria-checked="false" aria-label="Apply tax"></button>
                 </div>
               </div>
@@ -2292,6 +2295,6 @@
 
 <div id="printArea" aria-hidden="true"></div>
 
-<script src="script.js?v=116"></script>
+<script src="script.js?v=118"></script>
 </body>
 </html>

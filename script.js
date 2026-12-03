@@ -731,9 +731,12 @@ addChargeBtn.addEventListener('click', () => {
 let revTaxOn = false;
 function revBaseMrp() { return currentTagId && hc.tags[currentTagId] ? hc.tags[currentTagId].mrp : 0; }
 function currentDiscount() { return Math.min(numFrom(document.getElementById('revDiscount').value), revBaseMrp()); }
-function currentTax() { return revTaxOn ? numFrom(document.getElementById('revTaxAmt').value) : 0; }
+function currentTax() { return revTaxOn ? Math.round(revBaseMrp() * (parseFloat(document.getElementById('revTaxPct').value) || 0) / 100) : 0; }
 function updateRevMrp() {
   const base = revBaseMrp();
+  const taxAmt = document.getElementById('revTaxAmt');
+  taxAmt.hidden = !revTaxOn;
+  taxAmt.textContent = '₹ ' + fmtINR(currentTax());
   document.getElementById('revMrpAmount').textContent = fmtINR(base - currentDiscount() + currentTax());
 }
 function setTaxOn(on) {
@@ -744,9 +747,10 @@ function setTaxOn(on) {
   document.getElementById('taxTile').classList.toggle('on', on);
 }
 document.getElementById('revTaxToggle').addEventListener('click', () => { setTaxOn(!revTaxOn); updateRevMrp(); });
-document.getElementById('revTaxAmt').addEventListener('input', (e) => {
-  const digits = e.target.value.replace(/[^0-9]/g, '');
-  e.target.value = digits ? fmtINR(Number(digits)) : '';
+document.getElementById('revTaxPct').addEventListener('input', (e) => {
+  // digits with one decimal point, up to 2 places
+  const m = e.target.value.replace(/[^0-9.]/g, '').match(/^\d{0,2}(\.\d{0,2})?/);
+  e.target.value = m ? m[0] : '';
   updateRevMrp();
 });
 document.getElementById('revDiscount').addEventListener('input', (e) => {
@@ -1011,7 +1015,7 @@ const FAQ_SECTIONS = [
   {
     section: { en: 'Pricing & Payment', hi: 'कीमत और भुगतान' },
     items: [
-      { q: { en: 'How much does MRPscan cost?', hi: 'MRPscan की कीमत कितनी है?' }, a: { en: '₹12,000 + GST, paid one time for each GST-registered business. You get lifetime access with 1000 free credits, and all your users are included. Home screen → ☰ Menu → Settings → Credits & Subscription → Purchase Now.', hi: 'हर GST-registered business के लिए एक बार ₹12,000 + GST। इसमें lifetime access और 1000 free credits मिलते हैं, और आपके सारे users शामिल हैं। Home screen → ☰ Menu → Settings → Credits & Subscription → Purchase Now।' } },
+      { q: { en: 'How much does MRPscan cost?', hi: 'MRPscan की कीमत कितनी है?' }, a: { en: '₹15,000 + GST, paid one time for each GST-registered business. You get lifetime access with 1000 free credits, and all your users are included. Home screen → ☰ Menu → Settings → Credits & Subscription → Purchase Now.', hi: 'हर GST-registered business के लिए एक बार ₹15,000 + GST। इसमें lifetime access और 1000 free credits मिलते हैं, और आपके सारे users शामिल हैं। Home screen → ☰ Menu → Settings → Credits & Subscription → Purchase Now।' } },
       { q: { en: 'Do I have to pay extra when I add employees?', hi: 'Employee add करने पर क्या मुझे अलग से पैसे देने होंगे?' }, a: { en: 'No. The cost is paid once by the company for its GST license. Any employees you add under that license cost nothing extra.', hi: 'नहीं। Company को अपने GST license के लिए कीमत सिर्फ एक बार देनी होती है। उस license के तहत आप जो भी employees add करें, उनके लिए कोई अलग charge नहीं है।' } },
       { q: { en: 'How do I make the payment?', hi: 'Payment कैसे करूं?' }, a: { en: 'Payment is made online through Razorpay. Home screen → ☰ Menu → Settings → Credits & Subscription → Purchase Now → complete the payment on Razorpay.', hi: 'Payment Razorpay के जरिए online होती है। Home screen → ☰ Menu → Settings → Credits & Subscription → Purchase Now → Razorpay पर payment पूरी करें।' } },
       { q: { en: 'Which payment methods can I use, and what if my payment fails?', hi: 'मैं कौन-से payment तरीके इस्तेमाल कर सकता हूं, और payment fail हो जाए तो क्या करूं?' }, a: { en: 'Razorpay supports UPI, cards and net banking, so you can pay whichever way suits you. If a payment fails, wait for some time and try again: Home screen → ☰ Menu → Settings → Credits & Subscription → Purchase Now.', hi: 'Razorpay पर UPI, card और net banking, सब चलते हैं, तो जो तरीका आपको ठीक लगे उससे pay करें। Payment fail हो जाए तो थोड़ी देर रुककर दोबारा try करें: Home screen → ☰ Menu → Settings → Credits & Subscription → Purchase Now।' } },
@@ -2324,7 +2328,7 @@ function loadTagIntoReview(tag, returnScreen) {
   document.getElementById('revItemName').textContent = tag.name;
   document.getElementById('revItemNumber').textContent = tag.id;
   document.getElementById('revDiscount').value = '';
-  document.getElementById('revTaxAmt').value = fmtINR(Math.round(tag.mrp * 0.03));
+  document.getElementById('revTaxPct').value = '3';
   setTaxOn(false);
   updateRevMrp();
   document.querySelectorAll('#screenScanReview .invalid').forEach((el) => el.classList.remove('invalid'));

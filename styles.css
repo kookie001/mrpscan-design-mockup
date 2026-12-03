@@ -1618,25 +1618,8 @@ body {
   padding: 26px 18px;
 }
 .sub-panel > * { position: relative; z-index: 1; }
-.sub-panel::before {
-  content: '';
-  position: absolute; inset: 0;
-  pointer-events: none;
-}
-
-.sub-panel-trial {
-  background: linear-gradient(165deg, var(--metallic-1) 0%, var(--metallic-2) 55%, var(--metallic-3) 100%);
-}
-.sub-panel-trial::before {
-  background: linear-gradient(120deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.12) 35%, rgba(255,255,255,0) 58%);
-}
-
-.sub-panel-premium {
-  background: linear-gradient(165deg, #e6947f 0%, #c25f4e 50%, #8f2f22 100%);
-}
-.sub-panel-premium::before {
-  background: linear-gradient(120deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.06) 35%, rgba(255,255,255,0) 58%);
-}
+.sub-panel-trial { background: var(--metallic-1); }
+.sub-panel-premium { background: #c25f4e; }
 
 .sub-panel-eyebrow {
   font-family: 'Playfair Display', Georgia, serif;
@@ -2724,10 +2707,12 @@ body {
 /* ---- Scanner result: Tax (3%) radio + Discount ---- */
 .tax-right { display: flex; align-items: center; gap: 10px; }
 .tax-input { width: auto; flex: none; border-color: transparent; background: transparent; }
-.tax-input input { flex: none; field-sizing: content; min-width: 2ch; max-width: 90px; }
-.tax-tile .tax-input input { text-align: left; }
-.tax-input:hover { border-color: var(--border); }
-.tax-input input { text-align: right; font-weight: 800; width: 100%; color: var(--text-dim); transition: color 0.2s ease; }
+.tax-input input { flex: none; field-sizing: content; min-width: 1ch; max-width: 60px; }
+.tax-left { display: flex; align-items: center; gap: 8px; }
+.tax-input { gap: 3px; padding-left: 12px; padding-right: 12px; border-color: var(--border); }
+.tax-amt { font-size: 0.85rem; font-weight: 800; color: var(--text); }
+.tax-amt[hidden] { display: none; }
+.tax-input input { text-align: right; font-weight: 800; width: auto; color: var(--text-dim); transition: color 0.2s ease; }
 .tax-tile.on .tax-input input, .tax-input:focus-within input { color: var(--text); }
 .tax-input:focus-within { background: var(--panel); }
 .disc-input input:focus, .tax-input input:focus { outline: none; }
