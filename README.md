@@ -52,6 +52,16 @@ Response 200 (application/json):
 
 ## Changelog
 
+### 3 Dec 2026
+
+- **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=126
+- **Code changes in this update:** https://github.com/kookie001/mrpscan-design-mockup/commit/771debd
+
+**Changed**
+- **Pricing:** lifetime access is now **₹ 15,000 + GST** (was ₹ 12,000) on the Subscription screen and in the pricing FAQ (English and Hindi).
+- **Subscription screen:** the Free Trial and Subscription cards use flat colours; the gradient and shine are gone.
+- **Scanner result, Tax card:** the **tax %** is now the editable field (default 3%). The tax amount is calculated from it, is read-only, and shows only when the tax radio button is on.
+
 ### 2 Dec 2026
 
 - **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=123
