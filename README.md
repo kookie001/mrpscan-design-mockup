@@ -52,6 +52,21 @@ Response 200 (application/json):
 
 ## Changelog
 
+### 5 Dec 2026
+
+- **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=130
+- **Code changes in this update:** https://github.com/kookie001/mrpscan-design-mockup/commit/ce99628
+
+**Added**
+- **History search:** a search bar on top of History searches all four histories, ignoring capital/small letters. Each result shows the name, its category in brackets and the date; tapping it opens the item.
+- **Employee created popup:** after the last **Continue** (MPIN step) of Add New Employee, "Your employee has been created successfully" shows for 5 seconds, with a **(×)** to close it.
+- **Scanner demo buttons** on the camera screen: **1 · Complete tag** and **2 · Incomplete tag**.
+- **+ Add Data** (incomplete tag only, below Other Charges): add Gold, Diamond, Color Stone, Labour or Wastage by hand. Each tile appears in its fixed place, hand-added tiles have a **(×)**, and the amounts typed in add up to the MRP.
+- **Colorstone 1** tile: Weight, CS Rate, CS Amount.
+
+**Changed**
+- **Scanner result:** empty fields no longer block **Generate Invoice** (no red border or shake). Parts left empty on an incomplete tag are not listed in the invoice.
+
 ### 3 Dec 2026
 
 - **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=126
