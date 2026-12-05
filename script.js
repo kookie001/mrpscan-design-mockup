@@ -671,44 +671,9 @@ document.getElementById('revRescanBtn').addEventListener('click', () => {
   resetCaptureScreen();
   goBackward(screenScanReview, screenScanCapture);
 });
-function shakeMetalField(fieldEl) {
-  const target = fieldEl.querySelector('.input-icon') || fieldEl.querySelector('input');
-  target.classList.remove('shake');
-  void target.offsetWidth;
-  target.classList.add('shake');
-}
-
-const revMetalInputs = [...document.querySelectorAll('#screenScanReview .metal-tile .metal-field input')];
-revMetalInputs.forEach((input) => {
-  input.addEventListener('input', () => {
-    input.closest('.metal-field').classList.remove('invalid');
-  });
-});
-
-function validateReviewFields() {
-  let firstInvalid = null;
-  const diamondEmpty = ['revDWt', 'revDRate', 'revDPacket', 'revDAmt'].every((id) => !document.getElementById(id).value.trim());
-  revMetalInputs.forEach((input) => {
-    const fieldEl = input.closest('.metal-field');
-    if (diamondEmpty && input.closest('.diamond-tile')) { fieldEl.classList.remove('invalid'); return; }
-    const ok = input.value.trim().length > 0;
-    fieldEl.classList.toggle('invalid', !ok);
-    if (!ok) {
-      shakeMetalField(fieldEl);
-      if (!firstInvalid) firstInvalid = fieldEl;
-    }
-  });
-  if (firstInvalid) {
-    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return false;
-  }
-  return true;
-}
-
 let invoiceSource = 'single';
 let invoiceReturnScreen = screenScanReview;
 document.getElementById('revContinueBtn').addEventListener('click', () => {
-  if (!validateReviewFields()) return;
   invoiceSource = 'single';
   invoiceReturnScreen = screenScanReview;
   openInvoiceGen(screenScanReview);
@@ -1810,9 +1775,25 @@ document.getElementById('empCredContinueBtn').addEventListener('click', () => {
     document.getElementById('empCards').appendChild(card);
     wireEmpCard(card);
     pendingEmp = null;
+    showEmpCreated();
   }
   goBackward(screenEmpCredentials, screenEmpList);
 });
+
+// "Employee created" popup: stays 5 seconds (tap to close early)
+let empCreatedTimer = null;
+function hideEmpCreated() {
+  clearTimeout(empCreatedTimer);
+  document.getElementById('empCreatedToast').classList.remove('show');
+  accountPopupBackdrop.classList.remove('show');
+}
+function showEmpCreated() {
+  clearTimeout(empCreatedTimer);
+  document.getElementById('empCreatedToast').classList.add('show');
+  accountPopupBackdrop.classList.add('show');
+  empCreatedTimer = setTimeout(hideEmpCreated, 5000);
+}
+document.getElementById('empCreatedToast').addEventListener('click', hideEmpCreated);
 
 document.getElementById('empPermBackBtn').addEventListener('click', () => {
   goBackward(screenEmpPermissions, permReturnScreen);
@@ -2280,7 +2261,7 @@ function fmtAgo(ts) {
 
 // ---- Scanner result: load / save a tag ----
 const REV_FIELD_IDS = ['revGross', 'revNet', 'revKarat', 'revPurity', 'revPureWt', 'goldRateType', 'currentGoldRateInput', 'revGoldAmt',
-  'revDWt', 'revDRate', 'revDPacket', 'revDAmt', 'revLabCode', 'revLabRate', 'revLabWt', 'revLabAmt', 'wastageCodeSelect', 'wsWeightUsed', 'revWsPct', 'revWsAmt'];
+  'revDWt', 'revDRate', 'revDPacket', 'revDAmt', 'revCsWt', 'revCsRate', 'revCsAmt', 'revLabCode', 'revLabRate', 'revLabWt', 'revLabAmt', 'wastageCodeSelect', 'wsWeightUsed', 'revWsPct', 'revWsAmt'];
 let currentTagId = null;
 let reviewReturnScreen = screenHome;
 let hcLoading = false;
@@ -2323,8 +2304,11 @@ function loadTagIntoReview(tag, returnScreen) {
   REV_FIELD_IDS.forEach((id) => {
     if (id === 'wastageCodeSelect') return;
     const el = document.getElementById(id);
-    if (el && tag.f[id] !== undefined) el.value = tag.f[id];
+    if (!el) return;
+    if (tag.f[id] !== undefined) el.value = tag.f[id];
+    else if (id.startsWith('revCs')) el.value = '';
   });
+  showTagBlocks(tag);
   document.getElementById('revItemName').textContent = tag.name;
   document.getElementById('revItemNumber').textContent = tag.id;
   document.getElementById('revDiscount').value = '';
@@ -2348,22 +2332,25 @@ REV_FIELD_IDS.forEach((id) => {
   const el = document.getElementById(id);
   const handler = () => {
     if (hcLoading) return;
-    if (id === 'wastageCodeSelect') {
+    const partial = !!(hc.tags[currentTagId] && hc.tags[currentTagId].partial);
+    if (id === 'wastageCodeSelect' && !partial) {
       const pct = wastagePctFromMaster(el.value);
       if (pct !== null) document.getElementById('revWsPct').value = pct.toFixed(1) + '%';
     }
-    if (id === 'revLabCode') document.getElementById('revLabRate').value = String(LAB_CODES[el.value]);
-    if (['revLabCode', 'revLabRate', 'revLabWt', 'revGross', 'revNet'].includes(id)) recomputeLabour();
-    if (['wastageCodeSelect', 'revWsPct', 'wsWeightUsed', 'revGross', 'revNet', 'currentGoldRateInput'].includes(id)) recomputeWastage();
+    if (id === 'revLabCode' && !partial) document.getElementById('revLabRate').value = String(LAB_CODES[el.value]);
+    if (!partial && ['revLabCode', 'revLabRate', 'revLabWt', 'revGross', 'revNet'].includes(id)) recomputeLabour();
+    if (!partial && ['wastageCodeSelect', 'revWsPct', 'wsWeightUsed', 'revGross', 'revNet', 'currentGoldRateInput'].includes(id)) recomputeWastage();
     saveCurrentTag(true);
+    if (partial) sumPartialMrp();
     hcRenderLists();
   };
   el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', handler);
 });
 
 function openNewScan(fromScreen) {
-  const base = SAMPLE_TAGS[hc.nextSample % SAMPLE_TAGS.length];
-  hc.nextSample += 1;
+  let base = demoTagId ? { id: demoTagId } : SAMPLE_TAGS[hc.nextSample % SAMPLE_TAGS.length];
+  if (!demoTagId) hc.nextSample += 1;
+  demoTagId = null;
   if (!hc.tags[base.id]) hc.tags[base.id] = JSON.parse(JSON.stringify(base));
   hc.scans.unshift({ tagId: base.id, ts: Date.now() });
   hcSave();
@@ -2371,6 +2358,96 @@ function openNewScan(fromScreen) {
   hcRenderAll();
   goForward(fromScreen, screenScanReview);
 }
+// ---- Incomplete tag: only what was read is shown; the rest is added by hand from "+ Add Data" ----
+const BLOCK_FIELDS = {
+  gold: ['revGross', 'revNet', 'revPurity', 'revPureWt', 'currentGoldRateInput', 'revGoldAmt'],
+  diamond: ['revDWt', 'revDRate', 'revDPacket', 'revDAmt'],
+  cs: ['revCsWt', 'revCsRate', 'revCsAmt'],
+  labour: ['revLabRate', 'revLabAmt'],
+  wastage: ['revWsPct', 'revWsAmt'],
+};
+const AMOUNT_IDS = ['revGoldAmt', 'revDAmt', 'revCsAmt', 'revLabAmt', 'revWsAmt'];
+const addData = document.getElementById('addData');
+const addDataHead = document.getElementById('addDataHead');
+const addDataList = document.getElementById('addDataList');
+const blockEl = (key) => document.querySelector(`#screenScanReview .metal-tile[data-block="${key}"]`);
+
+function setAddDataOpen(open) {
+  addDataList.hidden = !open;
+  addDataHead.setAttribute('aria-expanded', String(open));
+}
+function showTagBlocks(tag) {
+  addData.hidden = !tag.partial;
+  setAddDataOpen(false);
+  Object.keys(BLOCK_FIELDS).forEach((key) => {
+    const el = blockEl(key);
+    const added = !!tag.partial && (tag.added || []).includes(key);
+    el.hidden = tag.partial ? !(added || (tag.read || []).includes(key)) : key === 'cs';
+    let x = el.querySelector('.block-remove');
+    if (added && !x) {
+      x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'block-remove';
+      x.setAttribute('aria-label', 'Remove');
+      x.textContent = '\u00d7';
+      x.addEventListener('click', () => removeBlock(key));
+      el.querySelector('.metal-tile-title').appendChild(x);
+    } else if (!added && x) {
+      x.remove();
+    }
+    addDataList.querySelector(`[data-add="${key}"]`).classList.toggle('done', !el.hidden);
+  });
+}
+function sumPartialMrp() {
+  const tag = hc.tags[currentTagId];
+  tag.mrp = AMOUNT_IDS.reduce((sum, id) => sum + numFrom(tag.f[id] || ''), 0);
+  hcSave();
+  updateRevMrp();
+}
+function removeBlock(key) {
+  const tag = hc.tags[currentTagId];
+  tag.added = tag.added.filter((k) => k !== key);
+  BLOCK_FIELDS[key].forEach((id) => { document.getElementById(id).value = ''; });
+  saveCurrentTag(true);
+  showTagBlocks(tag);
+  sumPartialMrp();
+  hcRenderLists();
+}
+addDataHead.addEventListener('click', () => setAddDataOpen(addDataList.hidden));
+addDataList.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-add]');
+  if (!btn) return;
+  const key = btn.dataset.add;
+  const tag = hc.tags[currentTagId];
+  if (blockEl(key).hidden) {
+    tag.added = [...(tag.added || []), key];
+    hcSave();
+    showTagBlocks(tag);
+  }
+  setAddDataOpen(false);
+  blockEl(key).scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+// Camera screen demo buttons: 1 = complete tag, 2 = incomplete tag (only gold is read)
+let demoTagId = null;
+function demoFullTag() {
+  const base = SAMPLE_TAGS[0];
+  if (!hc.tags[base.id]) hc.tags[base.id] = JSON.parse(JSON.stringify(base));
+  return base.id;
+}
+function demoPartTag() {
+  const t = mkTag('TAG-60011', '22K Gold Pendant', { gross: 8.4, net: 8.1, karat: '22k', purity: '91.6%', pureWt: 7.42, rateType: 'RTGS', rate: 3790, labRate: 350, labWt: 'Gross Wt', wsCode: 'WS-08', wsPct: 8, wsWt: 'Gross Wt' });
+  ['revDWt', 'revDRate', 'revDPacket', 'revDAmt', 'revCsWt', 'revCsRate', 'revCsAmt', 'revLabRate', 'revLabAmt', 'revWsPct', 'revWsAmt'].forEach((id) => { t.f[id] = ''; });
+  t.partial = true;
+  t.read = ['gold'];
+  t.added = [];
+  t.mrp = numFrom(t.f.revGoldAmt);
+  hc.tags[t.id] = t;
+  return t.id;
+}
+document.getElementById('demoFullTag').addEventListener('click', () => { demoTagId = demoFullTag(); startProcessing(); });
+document.getElementById('demoPartTag').addEventListener('click', () => { demoTagId = demoPartTag(); startProcessing(); });
+
 function openSavedTag(tagId, fromScreen) {
   const tag = hc.tags[tagId];
   if (!tag) return;
@@ -2510,12 +2587,14 @@ function invoiceLinesForTag(tag) {
   const f = tag.f;
   const net = numFrom(f.revNet);
   const goldAmt = numFrom(f.revGoldAmt);
-  const lines = [{ d: tag.name + ' — Gold', qty: f.revNet, price: net ? goldAmt / net : 0, amt: goldAmt }];
+  const lines = [];
+  if (goldAmt || !tag.partial) lines.push({ d: tag.name + ' — Gold', qty: f.revNet, price: net ? goldAmt / net : 0, amt: goldAmt });
   if (numFrom(f.revDAmt)) lines.push({ d: tag.name + ' — Diamond', qty: f.revDWt, price: numFrom(f.revDRate), amt: numFrom(f.revDAmt) });
-  lines.push({ d: tag.name + ' — Labour Charge', qty: '—', price: null, amt: numFrom(f.revLabAmt) });
+  if (numFrom(f.revCsAmt)) lines.push({ d: tag.name + ' — Color Stone', qty: f.revCsWt, price: numFrom(f.revCsRate), amt: numFrom(f.revCsAmt) });
+  if (numFrom(f.revLabAmt) || !tag.partial) lines.push({ d: tag.name + ' — Labour Charge', qty: '—', price: null, amt: numFrom(f.revLabAmt) });
   const pct = numFrom(f.revWsPct);
   const wsWeight = numFrom(f.wsWeightUsed === 'Net Wt' ? f.revNet : f.revGross);
-  lines.push({ d: tag.name + ' — Wastage (' + pct.toFixed(1) + '%)', qty: (pct * wsWeight / 100).toFixed(3) + ' g', price: numFrom(f.currentGoldRateInput), amt: numFrom(f.revWsAmt) });
+  if (numFrom(f.revWsAmt) || !tag.partial) lines.push({ d: tag.name + ' — Wastage (' + pct.toFixed(1) + '%)', qty: (pct * wsWeight / 100).toFixed(3) + ' g', price: numFrom(f.currentGoldRateInput), amt: numFrom(f.revWsAmt) });
   return lines;
 }
 function buildInvoiceFromTags(ids) {
@@ -2593,20 +2672,51 @@ document.querySelectorAll('#hcCard .hc-head').forEach((head) => {
   });
 });
 document.getElementById('hlBackBtn').addEventListener('click', () => goBackward(screenHistList, screenHistoryCart));
-document.getElementById('hlList').addEventListener('click', (e) => {
-  const entry = e.target.closest('.hc-entry');
-  if (!entry) return;
+function openHistEntry(entry, from) {
   if (entry.dataset.kind === 'report') {
-    openReport(entry.dataset.id);
+    openReport(entry.dataset.id, from);
   } else if (entry.dataset.kind === 'cart') {
     const c = hc.checkouts.find((x) => x.id === entry.dataset.id);
-    if (c) openCart(c, screenHistList);
+    if (c) openCart(c, from);
   } else {
-    openSavedTag(entry.dataset.id, screenHistList);
+    openSavedTag(entry.dataset.id, from);
   }
+}
+document.getElementById('hlList').addEventListener('click', (e) => {
+  const entry = e.target.closest('.hc-entry');
+  if (entry) openHistEntry(entry, screenHistList);
 });
 
-document.getElementById('setMenuHistory').addEventListener('click', () => goForward(screenSettings, screenHistoryCart));
+// Search across all four histories (case-insensitive); each hit shows its category and date
+const hcSearch = document.getElementById('hcSearch');
+const hcSearchResults = document.getElementById('hcSearchResults');
+function hcSearchRows() {
+  const tagName = (id) => (hc.tags[id] ? hc.tags[id].name + ' ' + id : '');
+  const row = (cat, kind, id, title, extra, ts) => ({ cat, kind, id, title, text: (title + ' ' + extra).toLowerCase(), ts });
+  const fromTags = (list, cat) => list.filter((x) => hc.tags[x.tagId]).map((x) => row(cat, 'tag', x.tagId, hc.tags[x.tagId].name, x.tagId, x.ts));
+  return [
+    ...fromTags(hc.scans, 'Tag history'),
+    ...fromTags(hc.wishHistory, 'Wishlist history'),
+    ...(hc.reports || []).map((r) => row('Estimates', 'report', r.id, r.title, r.sub || '', r.ts)),
+    ...hc.checkouts.map((c) => row('Cart History', 'cart', c.id, 'Cart · ' + c.items.length + (c.items.length === 1 ? ' item' : ' items'), c.items.map(tagName).join(' '), c.ts)),
+  ];
+}
+function hcRunSearch() {
+  const q = hcSearch.value.trim().toLowerCase();
+  document.getElementById('hcCard').hidden = !!q;
+  hcSearchResults.hidden = !q;
+  if (!q) { hcSearchResults.innerHTML = ''; return; }
+  hcSearchResults.innerHTML = hcSearchRows().filter((r) => r.text.includes(q)).sort((a, b) => b.ts - a.ts).map((r) =>
+    `<div class="hc-entry" data-kind="${r.kind}" data-id="${escHtml(r.id)}"><div class="hc-entry-main"><span class="hc-entry-title">${escHtml(r.title)} <em class="hs-cat">(${r.cat})</em></span><span class="hc-entry-sub">${fmtWhen(r.ts)}</span></div></div>`
+  ).join('') || '<div class="hc-empty">No results found.</div>';
+}
+hcSearch.addEventListener('input', hcRunSearch);
+hcSearchResults.addEventListener('click', (e) => {
+  const entry = e.target.closest('.hc-entry');
+  if (entry) openHistEntry(entry, screenHistoryCart);
+});
+
+document.getElementById('setMenuHistory').addEventListener('click', () => { hcSearch.value = ''; hcRunSearch(); goForward(screenSettings, screenHistoryCart); });
 document.getElementById('hcBackBtn').addEventListener('click', () => goBackward(screenHistoryCart, screenSettings));
 
 // ---- E-Invoice needs government set-up: same popup from the cart flow and the scanner-result flow ----
@@ -2626,15 +2736,17 @@ eInvPopup.addEventListener('click', () => eInvPopup.classList.remove('show'));
 
 // ---- History -> Reports: read-only view of a saved Estimated Invoice ----
 const screenReportView = document.getElementById('screenReportView');
-function openReport(id) {
+let reportReturnScreen = screenHistList;
+function openReport(id, from) {
   const r = hc.reports.find((x) => x.id === id);
   if (!r) return;
   document.getElementById('rvBody').innerHTML = r.cards;
   document.getElementById('rvSub').textContent = '(No tax) · ' + fmtWhen(r.ts);
   screenReportView.querySelector('.set-scroll').scrollTop = 0;
-  goForward(screenHistList, screenReportView);
+  reportReturnScreen = from || screenHistList;
+  goForward(reportReturnScreen, screenReportView);
 }
-document.getElementById('rvBackBtn').addEventListener('click', () => goBackward(screenReportView, screenHistList));
+document.getElementById('rvBackBtn').addEventListener('click', () => goBackward(screenReportView, reportReturnScreen));
 
 hcLoad();
 if (!hc.reports) { hcSeedReports(); hcSave(); }
@@ -2663,9 +2775,11 @@ function openInvoiceGen(fromScreen) {
 // Breakdown lines come from the scanned tag's actual values; rows with nothing in them are skipped.
 function breakdownFor(tag, otherCharges) {
   const f = tag.f;
-  const rows = [{ label: 'Gold Amount', amt: numFrom(f.revGoldAmt) }];
+  const rows = [];
+  if (numFrom(f.revGoldAmt) || !tag.partial) rows.push({ label: 'Gold Amount', amt: numFrom(f.revGoldAmt) });
   if (numFrom(f.revDAmt)) rows.push({ label: 'Diamond Amount', amt: numFrom(f.revDAmt) });
-  rows.push({ label: 'Labour Amount', amt: numFrom(f.revLabAmt) });
+  if (numFrom(f.revCsAmt)) rows.push({ label: 'Color Stone Amount', amt: numFrom(f.revCsAmt) });
+  if (numFrom(f.revLabAmt) || !tag.partial) rows.push({ label: 'Labour Amount', amt: numFrom(f.revLabAmt) });
   if (numFrom(f.revWsAmt)) rows.push({ label: 'Wastage Amount', amt: numFrom(f.revWsAmt) });
   if (otherCharges) rows.push({ label: 'Other Charges', amt: otherCharges });
   return { rows, total: rows.reduce((sum, r) => sum + r.amt, 0) };
@@ -2784,11 +2898,18 @@ function renderWishView(tag) {
       wvRow('Diamond Wt', escHtml(f.revDWt)) +
       wvRow('Diamond Amount', '₹' + fmtINR(numFrom(f.revDAmt)), 'wv-amt') + `</div>`;
   }
-  html += `<div class="wv-card wv-labour"><div class="wv-title">Labour Charge</div>` +
-    wvRow('Labour Code', escHtml(f.revLabCode || '—')) +
-    wvRow('Labour Rate', '₹' + escHtml(f.revLabRate) + ' /g') +
-    wvRow('Weight Used', escHtml(f.revLabWt)) +
-    wvRow('Final Labour Amount', '₹' + fmtINR(numFrom(f.revLabAmt)), 'wv-amt') + `</div>`;
+  if (numFrom(f.revCsAmt)) {
+    html += `<div class="wv-card wv-diamond"><div class="wv-title">Color Stone</div>` +
+      wvRow('Color Stone Wt', escHtml(f.revCsWt || '—')) +
+      wvRow('Color Stone Amount', '₹' + fmtINR(numFrom(f.revCsAmt)), 'wv-amt') + `</div>`;
+  }
+  if (numFrom(f.revLabAmt) || !tag.partial) {
+    html += `<div class="wv-card wv-labour"><div class="wv-title">Labour Charge</div>` +
+      wvRow('Labour Code', escHtml(f.revLabCode || '—')) +
+      wvRow('Labour Rate', '₹' + escHtml(f.revLabRate) + ' /g') +
+      wvRow('Weight Used', escHtml(f.revLabWt)) +
+      wvRow('Final Labour Amount', '₹' + fmtINR(numFrom(f.revLabAmt)), 'wv-amt') + `</div>`;
+  }
   if (numFrom(f.revWsAmt)) {
     html += `<div class="wv-card wv-wastage"><div class="wv-title">Wastage</div>` +
       wvRow('Wastage Code', escHtml(f.wastageCodeSelect)) +

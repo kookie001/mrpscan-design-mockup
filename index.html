@@ -6,7 +6,7 @@
 <title>MRPscan — App Onboarding Demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=126">
+<link rel="stylesheet" href="styles.css?v=130">
 </head>
 <body>
 
@@ -1720,6 +1720,10 @@
             <span class="cap-first-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </div>
 
+          <div class="cap-demo">
+            <button type="button" id="demoFullTag">1 · Complete tag</button>
+            <button type="button" id="demoPartTag">2 · Incomplete tag</button>
+          </div>
           <span class="cap-instruction" id="capInstruction">Align jewellery tag inside frame</span>
 
           <div class="cap-frame">
@@ -1796,7 +1800,7 @@
             </div>
 
             <div class="rev-card-scroll">
-              <div class="metal-tile gold-tile">
+              <div class="metal-tile gold-tile" data-block="gold">
                 <div class="metal-tile-title">Gold</div>
                 <div class="metal-grid">
                   <label class="metal-field"><span>Gross Weight</span><input id="revGross" value="18.500 g"></label>
@@ -1824,7 +1828,7 @@
                 </div>
               </div>
 
-              <div class="metal-tile diamond-tile">
+              <div class="metal-tile diamond-tile" data-block="diamond">
                 <div class="metal-tile-title">Diamond</div>
                 <div class="metal-grid">
                   <label class="metal-field"><span>Weight</span><input id="revDWt"></label>
@@ -1834,7 +1838,16 @@
                 </div>
               </div>
 
-              <div class="metal-tile labour-tile">
+              <div class="metal-tile cs-tile" data-block="cs" hidden>
+                <div class="metal-tile-title">Colorstone 1</div>
+                <div class="metal-grid">
+                  <label class="metal-field"><span>Weight</span><input id="revCsWt"></label>
+                  <label class="metal-field"><span>CS Rate</span><input id="revCsRate"></label>
+                  <label class="metal-field amount-field cs-amount"><span>CS Amount</span><input id="revCsAmt" placeholder="—"></label>
+                </div>
+              </div>
+
+              <div class="metal-tile labour-tile" data-block="labour">
                 <div class="metal-tile-title">Labour Charge</div>
                 <div class="metal-grid">
                   <label class="metal-field"><span>Labour Code</span>
@@ -1860,7 +1873,7 @@
                 </div>
               </div>
 
-              <div class="metal-tile wastage-tile">
+              <div class="metal-tile wastage-tile" data-block="wastage">
                 <div class="metal-tile-title">Wastage</div>
                 <div class="metal-grid">
                   <label class="metal-field"><span>Wastage Code</span>
@@ -1883,6 +1896,17 @@
               <div class="charges-tile" id="chargesTile">
                 <span>Other Charges</span>
                 <button class="add-charge-btn" id="addChargeBtn">+ Add Other Charges</button>
+              </div>
+
+              <div class="add-data" id="addData" hidden>
+                <button type="button" class="add-data-head" id="addDataHead" aria-expanded="false">+ Add Data</button>
+                <div class="add-data-list" id="addDataList" hidden>
+                  <button type="button" data-add="gold"><span>Add Gold</span></button>
+                  <button type="button" data-add="diamond"><span>Add Diamond</span></button>
+                  <button type="button" data-add="cs"><span>Add Color Stone</span></button>
+                  <button type="button" data-add="labour"><span>Add Labour</span></button>
+                  <button type="button" data-add="wastage"><span>Add Wastage</span></button>
+                </div>
               </div>
 
               <div class="charges-tile tax-tile" id="taxTile">
@@ -1920,6 +1944,9 @@
             <button class="rev-back-btn" id="hcBackBtn" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <span class="set-header-title">History</span>
           </div>
+
+          <div class="hs-box"><input type="search" id="hcSearch" placeholder="Search history…" autocomplete="off" aria-label="Search history"></div>
+          <div class="hc-card hl-card" id="hcSearchResults" hidden></div>
 
           <div class="hc-card" id="hcCard">
           <div class="hc-tile">
@@ -2256,6 +2283,11 @@
         <span class="success-check">✓</span>
         <p>Your account has been created with this <b id="accountCreatedMpin">0000</b> MPIN</p>
       </div>
+      <div class="success-toast center-popup" id="empCreatedToast" role="status">
+        <span class="success-check">✓</span>
+        <p>Your employee has been created successfully</p>
+        <button type="button" class="toast-close" aria-label="Close">&times;</button>
+      </div>
       <div class="success-toast center-popup" id="profileUpdatedToast">
         <span class="success-check">✓</span>
         <p>Your profile has been updated successfully</p>
@@ -2295,6 +2327,6 @@
 
 <div id="printArea" aria-hidden="true"></div>
 
-<script src="script.js?v=118"></script>
+<script src="script.js?v=121"></script>
 </body>
 </html>
