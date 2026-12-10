@@ -52,6 +52,25 @@ Response 200 (application/json):
 
 ## Changelog
 
+### 10 Dec 2026
+
+- **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=134
+- **Code changes in this update:** https://github.com/kookie001/mrpscan-design-mockup/commit/bca5d2c
+
+**Added**
+- **Settings tile** (gear icon) in the Settings menu. It opens a page with three rows: **Dashboard Settings, Masters, Employee**.
+- **GST No. -> Apply** on GST Invoice customer details. After applying, the buyer's business name, address and GST status show in a card, and Customer Name, Address and PAN fill in automatically (still editable) and flow into the invoice. The button goes back to Apply if the GST number is changed. Backend is a dummy lookup.
+- **Choose Gold Rate View** is now a table: rows 24K, 22K, 20K, 18K, 14K, 9K; columns MCX, RTGS1, RTGS2, Retail (Cash is now called Retail). Everything starts empty and any cells can be selected. Selected boxes are red with a black outline, and the cell gets a light red background.
+- A dropdown arrow on the **+ Add Data** card.
+
+**Changed**
+- **Choose a Bullion** moved from Dashboard Settings to **Masters -> Gold**. Dashboard Settings now has only Choose Gold Rate View.
+- **Choose a Bullion** selection is red instead of golden.
+- Pricing FAQ and the Choose Gold Rate View FAQ updated to match.
+
+**Fixed**
+- The new Settings page no longer shows the old Settings menu behind it.
+
 ### 5 Dec 2026
 
 - **Live demo:** https://kookie001.github.io/mrpscan-design-mockup/?v=130
