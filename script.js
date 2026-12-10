@@ -838,7 +838,8 @@ setInterval(renderDashClock, 30000);
 const floatingNav = document.getElementById('floatingNav');
 const navHomeBtn = document.getElementById('navHomeBtn');
 const navScanBtn = document.getElementById('navScanBtn');
-const NAV_VISIBLE_SCREENS = [screenHome, screenScanReview, screenInvoiceGen, screenInvoicePreview, screenSettings, screenDashSettingsMenu, screenDashSettings, screenGoldRateView, screenMasterRates, screenWastageMaster, screenItemCode, screenGoldRates, screenGoldRateSettings, screenGoldKaratSettings, screenSalesInvoice, screenBizProfile, screenEditProfile, screenWishlist, screenNotifications, screenSubscription, screenMpinManager, screenEarnInvite, screenContactUs, screenFaqs, screenEmpList, screenEmpAdd, screenEmpCredentials, screenEmpPermissions, screenEmpMpin, screenEmpDetail];
+const screenSettingsGroup = document.getElementById('screenSettingsGroup');
+const NAV_VISIBLE_SCREENS = [screenSettingsGroup, screenHome, screenScanReview, screenInvoiceGen, screenInvoicePreview, screenSettings, screenDashSettingsMenu, screenDashSettings, screenGoldRateView, screenMasterRates, screenWastageMaster, screenItemCode, screenGoldRates, screenGoldRateSettings, screenGoldKaratSettings, screenSalesInvoice, screenBizProfile, screenEditProfile, screenWishlist, screenNotifications, screenSubscription, screenMpinManager, screenEarnInvite, screenContactUs, screenFaqs, screenEmpList, screenEmpAdd, screenEmpCredentials, screenEmpPermissions, screenEmpMpin, screenEmpDetail];
 let currentScreen = screenSplash;
 
 function updateNavForScreen(screen) {
@@ -881,14 +882,16 @@ document.getElementById('setLogoutBtn').addEventListener('click', () => {
   goBackward(screenSettings, screenLogin);
   resetLoginScreen();
 });
+document.getElementById('setMenuSettingsGroup').addEventListener('click', () => goForward(screenSettings, screenSettingsGroup));
+document.getElementById('setGroupBackBtn').addEventListener('click', () => goBackward(screenSettingsGroup, screenSettings));
 document.getElementById('setMenuDashboard').addEventListener('click', () => {
-  goForward(screenSettings, screenDashSettingsMenu);
+  goForward(screenSettingsGroup, screenDashSettingsMenu);
 });
 document.getElementById('dashSetMenuBackBtn').addEventListener('click', () => {
-  goBackward(screenDashSettingsMenu, screenSettings);
+  goBackward(screenDashSettingsMenu, screenSettingsGroup);
 });
 document.getElementById('mstChooseBullionRow').addEventListener('click', () => {
-  goForward(screenDashSettingsMenu, screenDashSettings);
+  goForward(screenGoldRates, screenDashSettings);
 });
 document.getElementById('mstChooseGoldRateViewRow').addEventListener('click', () => {
   goForward(screenDashSettingsMenu, screenGoldRateView);
@@ -995,7 +998,7 @@ const FAQ_SECTIONS = [
     items: [
       { q: { en: 'Can I choose my preferred Bullion source?', hi: 'क्या मैं अपना पसंदीदा Bullion source चुन सकता हूं?' }, a: { en: 'Yes. Home screen → ☰ Menu → Settings → Dashboard Settings → Choose a Bullion → tick the bullion whose rates you want to show on your Home screen.', hi: 'हां। Home screen → ☰ Menu → Settings → Dashboard Settings → Choose a Bullion → जिस bullion की rates Home screen पर दिखानी हैं, उस पर tick करें।' } },
       { q: { en: 'Can I add my preferred Bullion source?', hi: 'क्या मैं अपना पसंदीदा Bullion source जोड़ सकता हूं?' }, a: { en: 'Yes. Home screen → ☰ Menu → Settings → Dashboard Settings → Choose a Bullion → tap + Add Bullion. We’ll get the required information and update you once it’s done.', hi: 'हां। Home screen → ☰ Menu → Settings → Dashboard Settings → Choose a Bullion → + Add Bullion दबाएं। जरूरी जानकारी लेकर हमारी टीम आपको अपडेट कर देगी।' } },
-      { q: { en: 'How can I choose which rates are shown on my dashboard?', hi: 'मैं अपने dashboard पर कौन-सी rates दिखानी हैं, यह कैसे चुनूं?' }, a: { en: 'Home screen → ☰ Menu → Settings → Dashboard Settings → Choose Gold Rate View → tick the MCX, RTGS and Cash rates you want for 24K, 22K, 20K, 18K, 14K and 9K gold. Only the ticked rates will show on your Home dashboard.', hi: 'Home screen → ☰ Menu → Settings → Dashboard Settings → Choose Gold Rate View → 24K, 22K, 20K, 18K, 14K और 9K सोने की जो MCX, RTGS और Cash rates चाहिए, उन पर tick करें। सिर्फ tick की हुई rates ही आपके Home dashboard पर दिखेंगी।' } },
+      { q: { en: 'How can I choose which rates are shown on my dashboard?', hi: 'मैं अपने dashboard पर कौन-सी rates दिखानी हैं, यह कैसे चुनूं?' }, a: { en: 'Home screen → ☰ Menu → Settings → Dashboard Settings → Choose Gold Rate View → tick the MCX, RTGS1, RTGS2 and Retail rates you want for 24K, 22K, 20K, 18K, 14K and 9K gold in the table. You can tick any boxes or none. Only the ticked rates will show on your Home dashboard.', hi: 'Home screen → ☰ Menu → Settings → Dashboard Settings → Choose Gold Rate View → table में 24K, 22K, 20K, 18K, 14K और 9K सोने की जो MCX, RTGS1, RTGS2 और Retail rates चाहिए, उन पर tick करें। कोई भी box चुन सकते हैं या कोई नहीं। सिर्फ tick की हुई rates ही आपके Home dashboard पर दिखेंगी।' } },
       { q: { en: 'Can I change the MCX, Retail and RTGS rates that are shown by default?', hi: 'क्या मैं default दिखने वाली MCX, Retail और RTGS rates बदल सकता हूं?' }, a: { en: 'Yes. Home screen → ☰ Menu → Settings → Masters → Gold → Gold Rate Settings → in each rate card choose + or − under Change By and enter the amount. The Final rate updates right there and is shown on your dashboard from then on.', hi: 'हां। Home screen → ☰ Menu → Settings → Masters → Gold → Gold Rate Settings → हर rate card में Change By के नीचे + या − चुनकर amount डालें। Final rate वहीं तुरंत update हो जाती है और तब से आपके dashboard पर दिखती है।' } },
       { q: { en: 'Can I change the purity percentage of gold?', hi: 'क्या मैं सोने की purity percentage बदल सकता हूं?' }, a: { en: 'Yes, for 22K, 18K, 14K and 9K gold. Home screen → ☰ Menu → Settings → Masters → Gold → Gold Karat Settings → edit the purity percentage for each karat. This percentage will be used every time you calculate MRP.', hi: 'हां, 22K, 18K, 14K और 9K सोने के लिए। Home screen → ☰ Menu → Settings → Masters → Gold → Gold Karat Settings → हर karat की purity percentage edit करें। यह percentage हर बार MRP calculate करते समय इस्तेमाल होगी।' } },
       { q: { en: 'How can I choose RTGS or Cash rate while calculating MRP?', hi: 'MRP calculate करते समय RTGS या Cash rate कैसे चुनूं?' }, a: { en: 'After scanning the tag, go to the Gold section → tap RTGS or Cash rate. The MRP will be calculated using that rate automatically.', hi: 'Tag scan करने के बाद, Gold section में जाकर RTGS या Cash rate पर tap करें। MRP उसी rate से automatically calculate हो जाएगी।' } },
@@ -1231,7 +1234,7 @@ document.getElementById('mpinMgrUpdateBtn').addEventListener('click', () => {
   }, 1000);
 });
 document.getElementById('dashSetBackBtn').addEventListener('click', () => {
-  goBackward(screenDashSettings, screenDashSettingsMenu);
+  goBackward(screenDashSettings, screenGoldRates);
 });
 
 // -- Live rate cards: JMD Patil / Mega Bullion / Shri Sai / Shri Ganesh, from the gold-rate-tracker API --
@@ -1366,10 +1369,10 @@ renderRateCards();
 loadRates();
 setInterval(loadRates, 30000);
 document.getElementById('setMenuMasters').addEventListener('click', () => {
-  goForward(screenSettings, screenMasterRates);
+  goForward(screenSettingsGroup, screenMasterRates);
 });
 document.getElementById('mstRatesBackBtn').addEventListener('click', () => {
-  goBackward(screenMasterRates, screenSettings);
+  goBackward(screenMasterRates, screenSettingsGroup);
 });
 
 // -- Masters -> Item Code --
@@ -1693,10 +1696,10 @@ let permReturnScreen = screenEmpList; // Permissions screen returns wherever it 
 let pendingEmp = null;
 
 document.getElementById('setMenuEmployees').addEventListener('click', () => {
-  goForward(screenSettings, screenEmpList);
+  goForward(screenSettingsGroup, screenEmpList);
 });
 document.getElementById('empListBackBtn').addEventListener('click', () => {
-  goBackward(screenEmpList, screenSettings);
+  goBackward(screenEmpList, screenSettingsGroup);
 });
 
 function empInitials(name) {
@@ -2767,7 +2770,41 @@ function setInvoiceTab(tab) {
 }
 document.querySelectorAll('.inv-tab').forEach((b) => b.addEventListener('click', () => setInvoiceTab(b.dataset.tab)));
 
+// Customer GST: Apply -> mock backend lookup -> buyer details fill the form (and so the invoice)
+const invGstInput = document.getElementById('invCustGst');
+const invGstApplyBtn = document.getElementById('invGstApplyBtn');
+function resetInvGstApply() {
+  invGstApplyBtn.disabled = false;
+  invGstApplyBtn.textContent = 'Apply';
+  document.getElementById('invGstCollapse').classList.remove('open');
+}
+invGstInput.addEventListener('input', () => {
+  invGstInput.value = invGstInput.value.toUpperCase();
+  document.getElementById('invCustGstField').classList.remove('invalid');
+  if (invGstApplyBtn.textContent !== 'Apply') resetInvGstApply();
+});
+invGstApplyBtn.addEventListener('click', () => {
+  const gst = invGstInput.value.trim().toUpperCase();
+  const field = document.getElementById('invCustGstField');
+  if (gst.length !== 15) { field.classList.add('invalid'); invGstInput.focus(); return; }
+  field.classList.remove('invalid');
+  invGstApplyBtn.disabled = true;
+  invGstApplyBtn.textContent = 'Applying…';
+  setTimeout(() => {
+    // mock API response
+    const biz = 'Garg Jewellers Pvt. Ltd.';
+    const addr = '11- Upper Bazar, Police Station, Modinagar, Ghaziabad, Uttar Pradesh 201204';
+    document.getElementById('invGstBizName').textContent = biz;
+    document.getElementById('invGstAddress').textContent = addr;
+    document.getElementById('invCustName').value = biz;
+    document.getElementById('invCustAddress').value = addr;
+    document.getElementById('invCustPan').value = gst.slice(2, 12);
+    invGstApplyBtn.textContent = 'Applied';
+    document.getElementById('invGstCollapse').classList.add('open');
+  }, 900);
+});
 function openInvoiceGen(fromScreen) {
+  resetInvGstApply();
   setInvoiceTab('est');
   goForward(fromScreen, screenInvoiceGen);
 }

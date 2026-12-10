@@ -186,8 +186,8 @@
             "hi": "मैं अपने dashboard पर कौन-सी rates दिखानी हैं, यह कैसे चुनूं?"
           },
           "answer": {
-            "en": "Home screen → ☰ Menu → Settings → Dashboard Settings → Choose Gold Rate View → tick the MCX, RTGS and Cash rates you want for 24K, 22K, 20K, 18K, 14K and 9K gold. Only the ticked rates will show on your Home dashboard.",
-            "hi": "Home screen → ☰ Menu → Settings → Dashboard Settings → Choose Gold Rate View → 24K, 22K, 20K, 18K, 14K और 9K सोने की जो MCX, RTGS और Cash rates चाहिए, उन पर tick करें। सिर्फ tick की हुई rates ही आपके Home dashboard पर दिखेंगी।"
+            "en": "Home screen → ☰ Menu → Settings → Dashboard Settings → Choose Gold Rate View → tick the MCX, RTGS1, RTGS2 and Retail rates you want for 24K, 22K, 20K, 18K, 14K and 9K gold in the table. You can tick any boxes or none. Only the ticked rates will show on your Home dashboard.",
+            "hi": "Home screen → ☰ Menu → Settings → Dashboard Settings → Choose Gold Rate View → table में 24K, 22K, 20K, 18K, 14K और 9K सोने की जो MCX, RTGS1, RTGS2 और Retail rates चाहिए, उन पर tick करें। कोई भी box चुन सकते हैं या कोई नहीं। सिर्फ tick की हुई rates ही आपके Home dashboard पर दिखेंगी।"
           }
         },
         {

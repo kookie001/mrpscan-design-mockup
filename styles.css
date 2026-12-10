@@ -1016,7 +1016,7 @@ body {
 .set-menu-logout .set-menu-label { color: var(--gold-deep); }
 
 /* ==================== DASHBOARD SETTINGS (rate-card visibility toggles) ==================== */
-.screen.dash-settings, .screen.dash-settings-menu, .screen.gold-rate-view { background: var(--bg); overflow: hidden; display: flex; flex-direction: column; }
+.screen.settings-group, .screen.dash-settings, .screen.dash-settings-menu, .screen.gold-rate-view { background: var(--bg); overflow: hidden; display: flex; flex-direction: column; }
 .ds-add-bullion-btn {
   width: 100%; height: 48px; margin-top: 14px; border-radius: 999px;
   border: none; background: linear-gradient(135deg, var(--gold-light), var(--gold-deep));
@@ -2788,3 +2788,20 @@ body {
 .cap-demo button { padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.45); background: rgba(0,0,0,0.55); color: #fff; font-family: inherit; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
 .cs-amount { grid-column: 1 / -1; }
 .cs-amount input { width: 100%; }
+.add-data-head { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.add-data-head svg { transition: transform 0.2s ease; }
+.add-data-head[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+/* ---- Choose Gold Rate View: table (karat x rate), red selection ---- */
+.gr-row { display: grid; grid-template-columns: 56px repeat(4, minmax(0, 1fr)); align-items: stretch; border-bottom: 1px solid var(--border); }
+.gr-row:last-child { border-bottom: none; }
+.gr-head { background: var(--bg-alt); }
+.gr-head span { padding: 11px 4px; text-align: center; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-dim); }
+.gr-karat { display: flex; align-items: center; padding: 0 0 0 14px; font-size: 0.86rem; font-weight: 800; color: var(--text); }
+.gr-cell { display: flex; align-items: center; justify-content: center; padding: 13px 0; cursor: pointer; border-left: 1px solid var(--border); transition: background 0.15s ease; }
+.gr-cell:has(.ds-check:checked) { background: rgba(217,41,31,0.10); }
+.gr-table .ds-check:checked, .rc-list-settings .ds-check:checked {
+  background-color: #d9291f; border-color: var(--text);
+}
+.gr-table .ds-check, .rc-list-settings .ds-check { border-color: var(--text); }
+.rc-list-settings .rc-card:has(.ds-check:checked) { border-color: #d9291f; box-shadow: 0 8px 20px -14px rgba(217,41,31,0.55); }
